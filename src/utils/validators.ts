@@ -150,6 +150,43 @@ export function validateDependant(data: Dependant): ValidationError[] {
     errors.push({ field: `${data.id}-dependantType`, message: 'Dependant Type is mandatory' });
   }
 
+  if (!data.placeofVerification.trim()) {
+    errors.push({ field: `${data.id}-placeofVerification`, message: 'Place of verification is mandatory' });
+  }
+
+  if (!data.isGISJointlyShared) {
+    errors.push({ field: `${data.id}-isGISJointlyShared`, message: 'GIS insurance selection is mandatory' });
+  }
+
+  if (data.isGISJointlyShared === 'YES' && !data.willingToForfeitGIS) {
+    errors.push({ field: `${data.id}-willingToForfeitGIS`, message: 'Willing to forfeit selection is mandatory' });
+  }
+
+  // Bank details validation when GIS is jointly shared and not willing to forfeit
+  if (data.isGISJointlyShared === 'YES' && data.willingToForfeitGIS === 'NO') {
+    if (!data.accountHolderName.trim()) {
+      errors.push({ field: `${data.id}-accountHolderName`, message: 'Account Holder Name is mandatory' });
+    }
+
+    if (!data.bankName.trim()) {
+      errors.push({ field: `${data.id}-bankName`, message: 'Bank Name is mandatory' });
+    }
+
+    if (!data.branch.trim()) {
+      errors.push({ field: `${data.id}-branch`, message: 'Branch is mandatory' });
+    }
+
+    if (!data.accountNumber.trim()) {
+      errors.push({ field: `${data.id}-accountNumber`, message: 'Account Number is mandatory' });
+    }
+
+    if (!data.ifscCode.trim()) {
+      errors.push({ field: `${data.id}-ifscCode`, message: 'IFSC Code is mandatory' });
+    } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(data.ifscCode.toUpperCase())) {
+      errors.push({ field: `${data.id}-ifscCode`, message: 'IFSC Code format is invalid (e.g., SBIN0001234)' });
+    }
+  }
+
   return errors;
 }
 
