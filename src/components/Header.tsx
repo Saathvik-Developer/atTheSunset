@@ -9,7 +9,7 @@ export function Header() {
           <Shield className="w-7 h-7 text-accent-foreground" />
         </div>
         <div>
-          <h1 className="font-heading text-xl font-bold tracking-wide">AT SUN SET</h1>
+          <h1 className="font-heading text-xl font-bold tracking-wide">AT THE SUNSET</h1>
           <p className="text-xs text-primary-foreground/80 uppercase tracking-widest">
             Indian Air Force • Posthumous Records System
           </p>
