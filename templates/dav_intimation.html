@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Death Intimation – Family Pension</title>
+
+    <!-- Shared official CSS -->
+<style>
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 10pt;
+            line-height: 1.2;
+            margin: 0;
+            padding: 12px;
+        }
+
+        .page {
+            max-width: 21cm;
+            margin: 0 auto;
+            min-height: 29.7cm;
+        }
+
+        @media print {
+            body {
+                padding: 8px;
+                font-size: 9pt;
+            }
+            .page {
+                margin: 0;
+                max-width: 100%;
+            }
+            .para-sub {
+                margin-left: 20px;
+            }
+            .sub-details-table {
+                font-size: 8pt;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 8px;
+                font-size: 9pt;
+            }
+            .page {
+                max-width: 100%;
+                margin: 0;
+            }
+            .details-table {
+                font-size: 8pt;
+            }
+        }
+
+        .section {
+            margin-bottom: 6px;
+        }
+
+        .para-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+
+        .para-no {
+            width: 25px;
+            vertical-align: top;
+            font-weight: bold;
+        }
+
+        .para-text {
+            text-align: justify;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        .details-table td {
+            padding: 1px 2px;
+            vertical-align: top;
+        }
+
+        .details-table td:nth-child(1) {
+            width: 25px;
+        }
+
+        .details-table td:nth-child(2) {
+            width: 150px;
+        }
+
+        .details-table td:nth-child(3) {
+            width: 6px;
+        }
+
+        .details-table td:nth-child(4) {
+            width: auto;
+        }
+
+        /* Compact paragraph formatting */
+        .para-container {
+            margin-top: 6px;
+        }
+        
+        .para-main {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+        
+        .para-no {
+            width: 25px;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+        
+        .para-text {
+            flex: 1;
+            text-align: justify;
+        }
+        
+        .para-sub {
+            margin-left: 25px;
+        }
+        
+        .sub-details-table {
+            width: calc(100% - 25px);
+            border-collapse: collapse;
+        }
+        
+        .sub-details-table td {
+            padding: 1px 2px;
+            vertical-align: top;
+        }
+        
+        .sub-label {
+            width: 25px;
+            font-weight: bold;
+        }
+        
+        .sub-field {
+            width: 150px;
+        }
+        
+        .sub-colon {
+            width: 6px;
+            text-align: center;
+        }
+        
+        .sub-value {
+            width: auto;
+        }
+
+        .signature {
+            margin-top: 12px;
+        }
+
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .bold { font-weight: bold; }
+        .underline { text-decoration: underline; }
+    </style>
+
+</head>
+
+<body>
+<div class="page">
+
+<!-- FROM -->
+    <div class="section">
+        <strong>From</strong><br />
+        {{SPOUSE_NAME}}<br />
+        {{ADDRESS_LINE_1}}<br />
+        Mobile: {{MOBILE_NUMBER}}
+    </div>
+
+    <!-- TO -->
+    <div class="section">
+        <strong>To</strong><br />
+        Directorate of Air Veterans (OIC Family Pension)<br />
+        SMC Building, Subroto Park,<br />
+        New Delhi – 110010
+    </div>
+
+    <!-- TITLE -->
+    <div class="section center bold">
+        DEATH INTIMATION OF RETIRED AIR OFFICER<br />
+        <span class="underline">FOR FAMILY PENSION AND FINANCIAL BENEFITS</span>
+    </div>
+
+    <!-- BODY -->
+    <div class="section">Sir,</div>
+
+<!-- PARA 1 -->
+    <div class="para-container">
+        <div class="para-main">
+            <span class="para-no">1.</span>
+            <span class="para-text">
+                I regret to inform you that my {{VETERAN_RELATION}} whose service particulars are appended
+                below expired on <strong>{{DATE_OF_DEATH}}</strong>
+                (Death Certificate in original attached).
+            </span>
+        </div>
+        
+        <!-- SERVICE DETAILS AS SUB-POINTS -->
+        <div class="para-sub">
+            <table class="sub-details-table">
+                <tr><td class="sub-label">(a)</td><td class="sub-field">Service No</td><td class="sub-colon">:</td><td class="sub-value">{{SERVICE_NO}}</td></tr>
+                <tr><td class="sub-label">(b)</td><td class="sub-field">Rank</td><td class="sub-colon">:</td><td class="sub-value">{{RANK}}</td></tr>
+                <tr><td class="sub-label">(c)</td><td class="sub-field">Name</td><td class="sub-colon">:</td><td class="sub-value">{{VETERAN_NAME}}</td></tr>
+                <tr><td class="sub-label">(d)</td><td class="sub-field">Date of Discharge</td><td class="sub-colon">:</td><td class="sub-value">{{DATE_OF_DISCHARGE}}</td></tr>
+                <tr><td class="sub-label">(e)</td><td class="sub-field">PPO No</td><td class="sub-colon">:</td><td class="sub-value">{{PPO_NO}}</td></tr>
+                <tr><td class="sub-label">(f)</td><td class="sub-field">Name of Bank</td><td class="sub-colon">:</td><td class="sub-value">{{BANK_NAME}}</td></tr>
+                <tr><td class="sub-label">(g)</td><td class="sub-field">Bank A/C No</td><td class="sub-colon">:</td><td class="sub-value">{{ACCOUNT_NO}}</td></tr>
+                <tr><td class="sub-label">(h)</td><td class="sub-field">IFSC</td><td class="sub-colon">:</td><td class="sub-value">{{IFSC_CODE}}</td></tr>
+                <tr><td class="sub-label">(i)</td><td class="sub-field">AFWWA Card No</td><td class="sub-colon">:</td><td class="sub-value">{{AFWWA_CARD_NO}}</td></tr>
+            </table>
+        </div>
+    </div>
+
+<!-- PARA 2 -->
+    <div class="para-container">
+        <div class="para-main">
+            <span class="para-no">2.</span>
+            <span class="para-text">
+                I certify that my PPO (copy attached) is jointly notified and I have approached the bank for discontinuation/commencement of pension/family pension respectively
+                along with death certificate of my {{VETERAN_RELATION}}.
+            </span>
+        </div>
+    </div>
+
+<!-- PARA 3 -->
+    <div class="para-container">
+        <div class="para-main">
+            <span class="para-no">3.</span>
+            <span class="para-text">
+                It is requested to release "Home Death Notification" so that all financial
+                benefits/dues are released in my favour. Further, I state that I am the legally
+                eligible heir ({{CLAIMANT_TITLE}}) of the above-named deceased.
+            </span>
+        </div>
+    </div>
+
+<!-- SIGNATURE -->
+    <div class="section signature right">
+        Yours faithfully,<br />
+        {{SPOUSE_NAME}}
+    </div>
+
+    <!-- ANNEXURE -->
+    <div class="section">
+        <p class="bold">Annexure:</p>
+        <ol>
+            <li>Original Death Certificate</li>
+            <li>Copy of PPO</li>
+            <li>Copy of AFWWA Card</li>
+            <li>Copy of Aadhaar Card</li>
+            <li>Copy of PAN</li>
+        </ol>
+    </div>
+
+</div>
+</body>
+</html>

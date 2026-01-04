@@ -1,0 +1,162 @@
+/* Shared official letter formatting styles */
+body {
+    font-family: "Times New Roman", serif;
+    font-size: 14pt;
+    line-height: 1.6;
+    margin: 0;
+    padding: 20px;
+}
+
+.page {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Original styles for backward compatibility */
+.para-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+}
+
+.para-no {
+    width: 40px;
+    vertical-align: top;
+}
+
+.para-text {
+    text-align: justify;
+}
+
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.details-table td {
+    padding: 2px 4px;
+    vertical-align: top;
+}
+
+.details-table td:nth-child(1) {
+    width: 40px;
+}
+
+.details-table td:nth-child(2) {
+    width: 220px;
+}
+
+.details-table td:nth-child(3) {
+    width: 10px;
+}
+
+.details-table td:nth-child(4) {
+    width: auto;
+}
+
+/* New improved paragraph formatting styles */
+.para-container {
+    margin-top: 14px;
+    margin-bottom: 10px;
+}
+
+.para-main {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.para-main .para-no {
+    width: 40px;
+    flex-shrink: 0;
+    font-weight: bold;
+}
+
+.para-main .para-text {
+    flex: 1;
+    text-align: justify;
+}
+
+.para-sub {
+    margin-left: 40px;
+}
+
+.sub-details-table {
+    width: calc(100% - 40px);
+    border-collapse: collapse;
+    margin-top: 5px;
+}
+
+.sub-details-table td {
+    padding: 2px 4px;
+    vertical-align: top;
+}
+
+.sub-label {
+    width: 40px;
+    font-weight: bold;
+}
+
+.sub-field {
+    width: 220px;
+}
+
+.sub-colon {
+    width: 10px;
+    text-align: center;
+}
+
+.sub-value {
+    width: auto;
+}
+
+/* Utility classes */
+.center { text-align: center; }
+.right { text-align: right; }
+.bold { font-weight: bold; }
+.underline { text-decoration: underline; }
+
+/* Improved list formatting */
+ol {
+    margin: 10px 0;
+    padding-left: 30px;
+}
+
+li {
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+/* Signature formatting */
+.signature {
+    margin-top: 40px;
+    text-align: right;
+}
+
+/* Section spacing */
+.section {
+    margin: 20px 0;
+}
+
+/* Annexure styling */
+.annexure {
+    margin: 20px 0 10px 0;
+}
+
+/* Ensure proper printing */
+@media print {
+    body {
+        padding: 0;
+        margin: 0;
+    }
+    
+    .page {
+        margin: 0;
+        max-width: 100%;
+    }
+    
+    .no-print {
+        display: none;
+    }
+}

@@ -1,0 +1,212 @@
+@import url("https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* IAF Official Color Palette */
+    --background: 210 33% 98%;
+    --foreground: 216 58% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 216 58% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 58% 15%;
+
+    /* IAF Blue Primary */
+    --primary: 216 68% 15%;
+    --primary-foreground: 210 33% 98%;
+
+    /* Steel Grey Secondary */
+    --secondary: 220 12% 43%;
+    --secondary-foreground: 210 33% 98%;
+
+    /* Muted Cloud */
+    --muted: 210 20% 94%;
+    --muted-foreground: 220 12% 43%;
+
+    /* Medal Gold Accent */
+    --accent: 43 69% 47%;
+    --accent-foreground: 216 58% 15%;
+
+    /* Alert Red */
+    --destructive: 0 71% 33%;
+    --destructive-foreground: 210 33% 98%;
+
+    --border: 214 20% 85%;
+    --input: 214 20% 85%;
+    --ring: 43 69% 47%;
+
+    --radius: 0.25rem;
+
+    /* Custom Design Tokens */
+    --iaf-blue: 216 68% 15%;
+    --steel-grey: 220 12% 43%;
+    --cloud-white: 210 33% 98%;
+    --medal-gold: 43 69% 47%;
+    --alert-red: 0 71% 33%;
+
+    /* Typography */
+    --font-heading: "Crimson Pro", Georgia, serif;
+    --font-body: "Source Sans 3", system-ui, sans-serif;
+
+    /* Spacing */
+    --header-height: 4rem;
+    --footer-height: 5rem;
+
+    --sidebar-background: 216 68% 12%;
+    --sidebar-foreground: 210 33% 98%;
+    --sidebar-primary: 43 69% 47%;
+    --sidebar-primary-foreground: 216 58% 15%;
+    --sidebar-accent: 216 68% 20%;
+    --sidebar-accent-foreground: 210 33% 98%;
+    --sidebar-border: 216 68% 25%;
+    --sidebar-ring: 43 69% 47%;
+  }
+
+  .dark {
+    --background: 216 58% 10%;
+    --foreground: 210 33% 98%;
+
+    --card: 216 58% 12%;
+    --card-foreground: 210 33% 98%;
+
+    --popover: 216 58% 12%;
+    --popover-foreground: 210 33% 98%;
+
+    --primary: 210 33% 98%;
+    --primary-foreground: 216 58% 15%;
+
+    --secondary: 220 12% 30%;
+    --secondary-foreground: 210 33% 98%;
+
+    --muted: 216 58% 18%;
+    --muted-foreground: 210 20% 70%;
+
+    --accent: 43 69% 47%;
+    --accent-foreground: 216 58% 15%;
+
+    --destructive: 0 71% 45%;
+    --destructive-foreground: 210 33% 98%;
+
+    --border: 216 58% 20%;
+    --input: 216 58% 20%;
+    --ring: 43 69% 47%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    @apply h-full overflow-hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  .step-container {
+    @apply h-[calc(100vh-var(--header-height)-var(--footer-height))] overflow-hidden;
+  }
+
+  .form-section {
+    @apply bg-card border border-border p-6 shadow-sm;
+  }
+
+  .field-label {
+    @apply text-sm font-medium text-foreground uppercase tracking-wide mb-1.5 block;
+    font-family: var(--font-body);
+  }
+
+  .field-error {
+    @apply text-destructive text-xs mt-1 font-medium;
+  }
+
+  .official-heading {
+    font-family: var(--font-heading);
+    @apply text-2xl font-bold text-primary tracking-tight;
+  }
+
+  .section-divider {
+    @apply w-full h-px bg-gradient-to-r from-transparent via-border to-transparent my-4;
+  }
+
+  .gold-accent {
+    @apply text-accent font-semibold;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center px-3 py-1 text-xs font-semibold uppercase tracking-wider rounded-sm;
+  }
+
+  .status-draft {
+    @apply bg-muted text-muted-foreground;
+  }
+
+  .status-submitted {
+    @apply bg-accent/20 text-accent;
+  }
+
+  .status-locked {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  body {
+    font-size: 12pt;
+    line-height: 1.5;
+    color: #000;
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .letter-content {
+    page-break-inside: avoid;
+  }
+}

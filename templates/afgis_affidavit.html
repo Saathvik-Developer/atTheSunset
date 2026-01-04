@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Affidavit</title>
+
+    <link rel="stylesheet" href="./styles/letter.css" />
+
+<style>
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 11pt;
+            line-height: 1.3;
+            color: #000;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .page {
+            max-width: 21cm;
+            margin: 0 auto;
+        }
+
+        .aff-title {
+            text-align: center;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 20px;
+            font-size: 14pt;
+        }
+
+        .para-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+        }
+
+        .para-no {
+            width: 25px;
+            vertical-align: top;
+            font-weight: bold;
+        }
+
+        .para-text {
+            text-align: justify;
+        }
+
+        .signature {
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        .verification {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <!-- TITLE -->
+    <div class="aff-title">AFFIDAVIT</div>
+
+    <!-- INTRO PARAGRAPH -->
+    <p style="text-align: justify;">
+        I, <strong>{{DEPENDANT_NAME}}</strong>,
+        S/D/O Late <strong>{{VETERAN_NAME}}</strong>
+        ({{RELATIONSHIP}}),
+        residing at <strong>{{DEPENDANT_ADDRESS}}</strong>,
+        aged about <strong>{{DEPENDANT_AGE}}</strong> years,
+        do hereby solemnly affirm and state as under:
+    </p>
+
+    <!-- PARA 1 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">1.</td>
+            <td class="para-text">
+                That I am the son / daughter of Late
+                <strong>{{VETERAN_NAME}}</strong>,
+                deceased Service No <strong>{{SERVICE_NO}}</strong>,
+                who served in the Indian Air Force.
+            </td>
+        </tr>
+    </table>
+
+    <!-- PARA 2 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">2.</td>
+            <td class="para-text">
+                That my father Late <strong>{{VETERAN_NAME}}</strong>
+                expired on <strong>{{DATE_OF_DEATH}}</strong>
+                at <strong>{{PLACE_OF_DEATH}}</strong>.
+            </td>
+        </tr>
+    </table>
+
+    <!-- PARA 3 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">3.</td>
+            <td class="para-text">
+                That my father, being a member of the Air Force Group Insurance Society,
+                was covered under the Death Benefit Scheme and was eligible for the said
+                benefits payable as per the rules and regulations of the society.
+            </td>
+        </tr>
+    </table>
+
+<!-- PARA 4 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">4.</td>
+            <td class="para-text">
+                {{FORFEIT_DECLARATION}}
+            </td>
+        </tr>
+    </table>
+
+    <!-- PARA 5 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">5.</td>
+            <td class="para-text">
+                That the statements made above are true and correct to the best of my
+                knowledge and belief and nothing material has been concealed therefrom.
+            </td>
+        </tr>
+    </table>
+
+    <!-- DEPONENT -->
+    <div class="signature">
+        Deponent
+    </div>
+
+    <!-- VERIFICATION -->
+    <div class="verification">
+        <p class="center bold underline">VERIFICATION</p>
+
+        <p style="text-align: justify;">
+            Verified at <strong>{{PLACE_OF_VERIFICATION}}</strong> on
+            <strong>{{VERIFICATION_DATE}}</strong> that the contents of the above
+            affidavit are true and correct to the best of my knowledge and belief.
+        </p>
+
+        <div class="signature">
+            Deponent<br />
+            (<strong>{{DEPENDANT_NAME}}</strong>)
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AVIC Claim Forwarding</title>
+
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 11pt;
+            line-height: 1.3;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .page {
+            max-width: 21cm;
+            margin: 0 auto;
+            min-height: 29.7cm;
+        }
+
+        @media print {
+            body {
+                padding: 10px;
+                font-size: 10pt;
+            }
+            .page {
+                margin: 0;
+                max-width: 100%;
+            }
+            .annexure {
+                font-size: 9pt;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+                font-size: 10pt;
+            }
+            .page {
+                max-width: 100%;
+                margin: 0;
+            }
+            .annexure {
+                font-size: 9pt;
+            }
+        }
+
+        .section {
+            margin-bottom: 8px;
+        }
+
+        .para-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .para-no {
+            width: 30px;
+            vertical-align: top;
+            font-weight: bold;
+        }
+
+        .para-text {
+            text-align: justify;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+
+        .details-table td {
+            padding: 1px 3px;
+            vertical-align: top;
+        }
+
+        .details-table td:nth-child(1) {
+            width: 30px;
+        }
+
+        .details-table td:nth-child(2) {
+            width: 200px;
+        }
+
+        .details-table td:nth-child(3) {
+            width: 8px;
+        }
+
+        .details-table td:nth-child(4) {
+            width: auto;
+        }
+
+        .signature {
+            margin-top: 15px;
+        }
+
+        .annexure {
+            margin-top: 15px;
+            font-size: 10pt;
+        }
+
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .bold { font-weight: bold; }
+        .underline { text-decoration: underline; }
+    </style>
+
+</head>
+
+<body>
+<div class="page">
+
+    <!-- FROM -->
+    <div class="section">
+        <strong>From</strong><br />
+        {{SPOUSE_NAME}}<br />
+        {{ADDRESS}}<br />
+        Mobile: {{MOBILE_NUMBER}}
+    </div>
+
+    <!-- TO -->
+    <div class="section">
+        <strong>To</strong><br />
+        PD AFGIS, Subroto Park<br />
+        New Delhi - 110010
+    </div>
+
+    <!-- TITLE -->
+    <div class="section center bold">
+        AVIC CLAIM<br />
+        <span class="underline">AFGIS</span>
+    </div>
+
+    <!-- BODY -->
+    <div class="section">Sir,</div>
+
+    <!-- PARA 1 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">1.</td>
+            <td class="para-text">
+                I regret to inform you that my {{VETERAN_RELATION}} Late 
+                <strong>{{VETERAN_NAME}}</strong> ({{SERVICE_NO}}) expired on 
+                <strong>{{DATE_OF_DEATH}}</strong>.
+            </td>
+        </tr>
+    </table>
+
+    <!-- PARA 2 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">2.</td>
+            <td class="para-text">
+                Herewith I am attaching the following documents duly completed in all respects 
+                for release of Insurance claim:-
+                <br><br>
+                (a) Original Death Certificate.<br>
+                (b) PRIC/AVIC Card in Original.<br>
+                (c) Approved copy of Form 224.<br>
+                (d) Notarized No Objection Certificate of other beneficiaries if they want to 
+                forego their share of Insurance claim (Applicable when more than one person is nominated).
+            </td>
+        </tr>
+    </table>
+
+    <!-- PARA 3 -->
+    <table class="para-table">
+        <tr>
+            <td class="para-no">3.</td>
+            <td class="para-text">
+                It is requested to release all financial benefits in my favour. Further I state 
+                that I am the legally eligible heir of the above-named deceased.
+            </td>
+        </tr>
+    </table>
+
+    <!-- SIGNATURE -->
+    <div class="section signature right">
+        Yours faithfully,<br />
+        {{SPOUSE_NAME}}
+    </div>
+
+    <!-- ANNEXURE -->
+    <div class="section annexure">
+        <span class="bold underline">Annexure:</span>
+        <ol>
+            <li>As stated above</li>
+        </ol>
+    </div>
+
+</div>
+</body>
+</html>
