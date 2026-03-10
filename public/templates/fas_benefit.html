@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>FAS INTIMATION</title>
+    <link rel="stylesheet" href="shared-styles.css">
+</head>
+
+<body>
+    <div class="page">
+        <div class="section right">
+            Date: {{DATE}}
+        </div>
+
+        <div class="section">
+            <div class="bold">From</div>
+            {{SPOUSE_NAME}}<br />
+            {{ADDRESS}}<br />
+            Mobile: {{MOBILE_NUMBER}}
+        </div>
+
+        <div class="section">
+            <div class="bold">To</div>
+            Director, Air HQ Non-Public Funds,<br />
+            AFGIS Building, Subroto Park,<br />
+            New Delhi – 110010
+        </div>
+
+        <div class="section center bold" style="margin: 20px 0;">
+            DEATH INTIMATION OF RETIRED OFFICER<br />
+            <span class="underline">FOR FAMILY PENSION AND FINANCIAL BENEFITS</span>
+        </div>
+
+        <div class="section">Sir/Madam,</div>
+
+        <div class="para-container">
+            <div class="para-main">
+                <span class="para-no">1.</span>
+                <span class="para-text">
+                    I regret to inform you that my {{VETERAN_RELATION}} whose service particulars are appended
+                    below expired on <strong>{{DATE_OF_DEATH}}</strong>.
+                    (Copy of Death Certificate attached).
+                </span>
+            </div>
+
+            <div class="para-sub" style="margin-top: 15px;">
+                <table class="sub-details-table">
+                    <tr>
+                        <td class="sub-label">(a)</td>
+                        <td class="sub-field">Service No</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{SERVICE_NO}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(b)</td>
+                        <td class="sub-field">Rank</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{RANK}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(c)</td>
+                        <td class="sub-field">Name</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{VETERAN_NAME}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(d)</td>
+                        <td class="sub-field">Date of Discharge</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{DATE_OF_DISCHARGE}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(e)</td>
+                        <td class="sub-field">PPO No</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{PPO_NO}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(f)</td>
+                        <td class="sub-field">Bank A/C No</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{ACCOUNT_NO}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(g)</td>
+                        <td class="sub-field">Name of Bank</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{BANK_NAME}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(h)</td>
+                        <td class="sub-field">IFSC</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{IFSC_CODE}}</td>
+                    </tr>
+                    <tr>
+                        <td class="sub-label">(i)</td>
+                        <td class="sub-field">AFWWA Card No</td>
+                        <td class="sub-colon">:</td>
+                        <td class="sub-value">{{AFWWA_CARD_NO}}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="para-container">
+            <div class="para-main">
+                <span class="para-no">2.</span>
+                <span class="para-text">
+                    It is requested to release all financial benefits in my favour. Further, I
+                    state that I am the legally eligible heir ({{CLAIMANT_TITLE}}) of the above-named deceased.
+                </span>
+            </div>
+        </div>
+
+        <div class="section afgis-status" style="margin: 12px 0; padding: 8px; border: 1px solid #eee;">
+            <p><strong>AFGIS Investment Status:</strong> {{AFGIS_INVESTMENT_STATUS}}</p>
+            <p>{{AFGIS_CONTINUATION_TEXT}}</p>
+        </div>
+
+        <div class="section signature">
+            Yours faithfully,<br /><br /><br />
+            ({{SPOUSE_NAME}})<br />
+            {{CLAIMANT_TITLE}}
+        </div>
+
+        <div class="annexure">
+            <p class="bold">Annexure:</p>
+            <ol>
+                <li>Copy of Death Certificate</li>
+                <li>Copy of PPO</li>
+                <li>Copy of AFWWA Card</li>
+                <li>Copy of Aadhaar Card</li>
+                <li>Copy of PAN Card</li>
+            </ol>
+        </div>
+    </div>
+</body>
+
+</html>

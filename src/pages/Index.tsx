@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { FormProvider, useFormContext } from '@/context/FormContext';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -14,11 +14,12 @@ import { toast } from '@/hooks/use-toast';
 
 function FormWizard() {
   const { currentStep, setCurrentStep, formData, submitForm } = useFormContext();
+  const [isAnimating, setIsAnimating] = useState(false);
   const [stepValidity, setStepValidity] = useState<Record<number, boolean>>({});
 
   const isSpouseClaimant = formData.veteranDetails.claimantType !== 'SON' && formData.veteranDetails.claimantType !== 'DAUGHTER';
 
-  const steps = isSpouseClaimant
+  const steps = useMemo(() => isSpouseClaimant
     ? [
         { number: 1, title: 'Claimant Type Selection', shortTitle: 'Claimant Type' },
         { number: 2, title: 'Veteran Service Details', shortTitle: 'Veteran' },
@@ -35,7 +36,7 @@ function FormWizard() {
         { number: 4, title: 'Dependants / Claimant Details', shortTitle: 'Claimant' },
         { number: 5, title: 'Required Documents', shortTitle: 'Documents' },
         { number: 6, title: 'Review & Submit', shortTitle: 'Review' },
-      ];
+      ], [isSpouseClaimant]);
 
   const handleValidationChange = useCallback((step: number) => (isValid: boolean) => {
     setStepValidity((prev) => ({ ...prev, [step]: isValid }));
@@ -46,20 +47,26 @@ function FormWizard() {
   }, [currentStep, setCurrentStep, steps.length]);
 
   const handlePrevious = () => {
-    if (currentStep > 1) {
+    if (currentStep > 1 && !isAnimating) {
+      setIsAnimating(true);
       setCurrentStep(currentStep - 1);
+      setTimeout(() => setIsAnimating(false), 300);
     }
   };
 
   const handleNext = () => {
+    if (isAnimating) return;
+    
     if (currentStep < steps.length) {
+      setIsAnimating(true);
       setCurrentStep(currentStep + 1);
+      setTimeout(() => setIsAnimating(false), 300);
     } else {
-      // Submit
       submitForm();
       toast({
         title: 'Record Submitted Successfully',
         description: 'The veteran record has been submitted and locked for processing.',
+        className: 'animate-slide-up',
       });
     }
   };
@@ -68,12 +75,15 @@ function FormWizard() {
     toast({
       title: 'Draft Saved',
       description: 'Your progress has been saved as a draft.',
+      className: 'animate-fade-in',
     });
   };
 
   const handleStepClick = (step: number) => {
-    if (step <= currentStep) {
+    if (step <= currentStep && !isAnimating) {
+      setIsAnimating(true);
       setCurrentStep(step);
+      setTimeout(() => setIsAnimating(false), 300);
     }
   };
 
@@ -115,10 +125,10 @@ function FormWizard() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-screen flex flex-col">
       <Header />
       
-      <div className="bg-muted/50 py-4 px-6 border-b border-border">
+      <div className="bg-muted/30 py-3 px-6 border-b border-border shadow-sm shrink-0">
         <StepIndicator
           steps={steps}
           currentStep={currentStep}
@@ -126,8 +136,8 @@ function FormWizard() {
         />
       </div>
 
-      <main className="flex-1 overflow-hidden px-6 py-6">
-        <div className="h-full max-w-6xl mx-auto">
+      <main className="flex-1 overflow-y-auto px-4 py-6 gradient-mesh custom-scrollbar">
+        <div className={`max-w-4xl mx-auto transition-all duration-300 ${isAnimating ? 'opacity-0 translate-x-4' : 'opacity-100 translate-x-0'}`}>
           {renderStep()}
         </div>
       </main>

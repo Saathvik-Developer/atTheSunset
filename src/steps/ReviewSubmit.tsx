@@ -6,6 +6,7 @@ import { FileText, Download, CheckCircle, Lock } from 'lucide-react';
 import { PensionLetter } from '@/letters/PensionLetter';
 import { BankLetter } from '@/letters/BankLetter';
 import { toast } from 'sonner';
+import { generateClientSidePdf } from '@/utils/pdfGenerator';
 
 interface ReviewSubmitProps {
     onValidationChange: (isValid: boolean) => void;
@@ -41,25 +42,19 @@ export function ReviewSubmit({ onValidationChange }: ReviewSubmitProps) {
 
     const { veteranDetails, spouseDetails, bankDetails, dependants, documents } = formData;
     const isChildClaimant =
-      veteranDetails.claimantType === 'SON' || veteranDetails.claimantType === 'DAUGHTER';
+        veteranDetails.claimantType === 'SON' || veteranDetails.claimantType === 'DAUGHTER';
     const claimantDependant = isChildClaimant
-      ? dependants.find((d) => (d.relationship || '').toUpperCase() === veteranDetails.claimantType)
-      : undefined;
+        ? dependants.find((d) => (d.relationship || '').toUpperCase() === veteranDetails.claimantType)
+        : undefined;
 
     /* ---------------- PDF GENERATION ---------------- */
     const handleGeneratePdf = async (endpoint: string, filename: string) => {
 
 
 
-        if (isLocked) {
-            toast.error('Form is locked. Documents already generated.');
-            return;
-        }
+        // Allow re-downloading even after form is locked
 
-        if (generatedLetters.includes(endpoint)) {
-            toast.info('This document has already been generated.');
-            return;
-        }
+        // Allow re-generating previously generated documents
 
         const confirmed = window.confirm(
             'Are you sure you want to generate this official PDF?'
@@ -70,24 +65,18 @@ export function ReviewSubmit({ onValidationChange }: ReviewSubmitProps) {
 
         try {
             const isStatic = endpoint === 'form222';
-            const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-            const url_path = isStatic
-                ? `${baseUrl}/generate/static/${endpoint}`
-                : `${baseUrl}/generate/${endpoint}`;
+            let blob: Blob;
 
-            const response = await fetch(url_path, {
-                // Static files use GET, dynamic generation uses POST
-                method: isStatic ? 'GET' : 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                // Only send body if it's a POST request
-                body: isStatic ? null : JSON.stringify(formData),
-            });
-
-            if (!response.ok) {
-                throw new Error('PDF generation failed');
+            if (isStatic) {
+                // Fetch from public templates
+                const response = await fetch(`/templates/FORM_222.pdf`);
+                if (!response.ok) throw new Error('Static PDF not found');
+                blob = await response.blob();
+            } else {
+                // Generate dynamically on the client
+                blob = await generateClientSidePdf(endpoint, formData);
             }
 
-            const blob = await response.blob();
             const url = window.URL.createObjectURL(blob);
 
             const a = document.createElement('a');
@@ -103,12 +92,12 @@ export function ReviewSubmit({ onValidationChange }: ReviewSubmitProps) {
             toast.success(`${filename} generated successfully`);
 
             /* Calculate required letters including conditional AFGIS affidavit */
-            const forfittingDependants = dependants.filter(dep => 
+            const forfittingDependants = dependants.filter(dep =>
                 dep.willingToForfeitGIS === 'YES'
             );
             const needsAfgisAffidavit = forfittingDependants.length > 0;
-            const requiredLetters = needsAfgisAffidavit 
-                ? [...BASE_REQUIRED_LETTERS, 'afgis'] 
+            const requiredLetters = needsAfgisAffidavit
+                ? [...BASE_REQUIRED_LETTERS, 'afgis']
                 : BASE_REQUIRED_LETTERS;
 
             /* Lock only after ALL required letters are generated */
@@ -145,8 +134,8 @@ export function ReviewSubmit({ onValidationChange }: ReviewSubmitProps) {
     }
 
     /* ---------------- UI ---------------- */
-return (
-    <div className="h-full animate-fade-in overflow-y-auto no-scrollbar md:px-4 lg:px-6 xl:px-8">
+    return (
+        <div className="h-full animate-fade-in overflow-y-auto no-scrollbar md:px-4 lg:px-6 xl:px-8">
             <div className="mb-6">
                 <h2 className="official-heading">Review & Document Generation</h2>
                 <p className="text-sm text-muted-foreground mt-1">
@@ -186,44 +175,44 @@ return (
 
                 {/* Claimant */}
                 <ReviewSection
-                  title={isChildClaimant ? 'Claimant Details (From Dependants)' : 'Spouse Details'}
-                  locked={isLocked}
+                    title={isChildClaimant ? 'Claimant Details (From Dependants)' : 'Spouse Details'}
+                    locked={isLocked}
                 >
-                  {isChildClaimant ? (
-                    <>
-                      <ReviewRow label="Full Name" value={claimantDependant?.fullName || ''} />
-                      <ReviewRow label="Relationship" value={claimantDependant?.relationship || ''} />
-                      <ReviewRow
-                        label="Date of Birth"
-                        value={formatDate(claimantDependant?.dateOfBirth || '')}
-                      />
-                      <ReviewRow
-                        label="Contact Number"
-                        value={claimantDependant?.contactNumber || ''}
-                      />
-                      <ReviewRow
-                        label="Address"
-                        value={claimantDependant?.residentialAddress || claimantDependant?.address || ''}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <ReviewRow label="Full Name" value={spouseDetails.fullName} />
-                      <ReviewRow label="Relationship" value={spouseDetails.relationship} />
-                      <ReviewRow
-                        label="Date of Birth"
-                        value={formatDate(spouseDetails.dateOfBirth)}
-                      />
-                      <ReviewRow
-                        label="Contact Number"
-                        value={spouseDetails.contactNumber}
-                      />
-                      <ReviewRow
-                        label="Address"
-                        value={spouseDetails.residentialAddress}
-                      />
-                    </>
-                  )}
+                    {isChildClaimant ? (
+                        <>
+                            <ReviewRow label="Full Name" value={claimantDependant?.fullName || ''} />
+                            <ReviewRow label="Relationship" value={claimantDependant?.relationship || ''} />
+                            <ReviewRow
+                                label="Date of Birth"
+                                value={formatDate(claimantDependant?.dateOfBirth || '')}
+                            />
+                            <ReviewRow
+                                label="Contact Number"
+                                value={claimantDependant?.contactNumber || ''}
+                            />
+                            <ReviewRow
+                                label="Address"
+                                value={claimantDependant?.residentialAddress || claimantDependant?.address || ''}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <ReviewRow label="Full Name" value={spouseDetails.fullName} />
+                            <ReviewRow label="Relationship" value={spouseDetails.relationship} />
+                            <ReviewRow
+                                label="Date of Birth"
+                                value={formatDate(spouseDetails.dateOfBirth)}
+                            />
+                            <ReviewRow
+                                label="Contact Number"
+                                value={spouseDetails.contactNumber}
+                            />
+                            <ReviewRow
+                                label="Address"
+                                value={spouseDetails.residentialAddress}
+                            />
+                        </>
+                    )}
                 </ReviewSection>
 
                 {/* Bank */}
@@ -297,7 +286,7 @@ return (
 
                     {/* Calculate if AFGIS affidavit is needed */}
                     {(() => {
-                        const forfittingDependants = dependants.filter(dep => 
+                        const forfittingDependants = dependants.filter(dep =>
                             dep.willingToForfeitGIS === 'YES'
                         );
                         const needsAfgisAffidavit = forfittingDependants.length > 0;
@@ -307,63 +296,63 @@ return (
                                     label="Bank Letter"
                                     endpoint="bank"
                                     filename="Intimation_To_Bank.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
                                 <PdfButton
                                     label="DAV Letter"
                                     endpoint="dav"
                                     filename="Death_Intimation_DAV.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
                                 <PdfButton
 
                                     label="FORM 222"
-                                    
+
                                     endpoint="form222"
                                     filename="FORM_222.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
                                 <PdfButton
                                     label="Air Force Association"
                                     endpoint="afa"
                                     filename="Air_Force_Association.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
                                 {needsAfgisAffidavit && (
                                     <PdfButton
                                         label="AFGIS Affidavit"
                                         endpoint="afgis"
                                         filename="AFGIS_Affidavit.pdf"
-                                        {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                        {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                     />
                                 )}
                                 <PdfButton
                                     label="FAS Benefit"
                                     endpoint="fas"
                                     filename="FAS_Benefit.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
                                 <PdfButton
                                     label="AWWA Intimation"
                                     endpoint="afwwa"
                                     filename="AWWA_Intimation.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
-                                
+
                                 {/* Optional Letters */}
                                 {spouseDetails.hasInvestedAFGIS === 'YES' && (
                                     <PdfButton
                                         label="AFGIS Investments"
                                         endpoint="afgis_investments"
                                         filename="AFGIS_Investments.pdf"
-                                        {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                        {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                     />
                                 )}
                                 <PdfButton
                                     label="AVIC Claim"
                                     endpoint="avic_claim"
                                     filename="AVIC_Claim.pdf"
-                                    {...{ handleGeneratePdf, isGenerating, isLocked, generatedLetters }}
+                                    {...{ handleGeneratePdf, isGenerating, generatedLetters }}
                                 />
                             </div>
                         );
@@ -378,10 +367,10 @@ return (
 /* ---------------- HELPER COMPONENTS ---------------- */
 
 function ReviewSection({
-                           title,
-                           locked,
-                           children,
-                       }: {
+    title,
+    locked,
+    children,
+}: {
     title: string;
     locked: boolean;
     children: React.ReactNode;
@@ -412,25 +401,23 @@ interface PdfButtonProps {
     filename: string;
     handleGeneratePdf: (endpoint: string, filename: string) => void;
     isGenerating: boolean;
-    isLocked: boolean;
     generatedLetters: string[];
 }
 
 function PdfButton({
-                       label,
-                       endpoint,
-                       filename,
-                       handleGeneratePdf,
-                       isGenerating,
-                       isLocked,
-                       generatedLetters,
-                   }: PdfButtonProps) {
+    label,
+    endpoint,
+    filename,
+    handleGeneratePdf,
+    isGenerating,
+    generatedLetters,
+}: PdfButtonProps) {
     const isDone = generatedLetters.includes(endpoint);
 
     return (
         <Button
             variant="secondary"
-            disabled={isGenerating || isLocked || isDone}
+            disabled={isGenerating}
             onClick={() => handleGeneratePdf(endpoint, filename)}
             className="gap-2 h-auto py-4 flex-col"
         >

@@ -1,0 +1,53 @@
+body {
+    font-family: "Times New Roman", serif;
+    font-size: 14pt;
+    line-height: 1.6;
+}
+
+.para-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+}
+
+.para-no {
+    width: 30px;
+    vertical-align: top;
+}
+
+.para-text {
+    text-align: justify;
+}
+
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.details-table td {
+    padding: 2px 4px;
+    vertical-align: top;
+}
+
+.details-table td:nth-child(1) {
+    width: 40px;
+}
+
+.details-table td:nth-child(2) {
+    width: 220px;
+}
+
+.details-table td:nth-child(3) {
+    width: 10px;
+}
+
+.details-table td:nth-child(4) {
+    width: auto;
+}
+
+.center { text-align: center; }
+.right { text-align: right; }
+.bold { font-weight: bold; }
+.underline { text-decoration: underline; }
+

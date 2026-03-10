@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useMemo } from 'react';
 
 import {
   STORAGE_KEY_DATA,
@@ -28,9 +28,9 @@ export interface SpouseDetails {
   dateOfBirth: string;
   contactNumber: string;
   residentialAddress: string;
-    investmentAFGIS: "YES" | "NO";
-    hasInvestedAFGIS: "YES" | "NO",
-    afgisInvestmentAmount?: string;
+  investmentAFGIS: "YES" | "NO";
+  hasInvestedAFGIS: "YES" | "NO",
+  afgisInvestmentAmount?: string;
 }
 
 export interface BankDetails {
@@ -51,14 +51,14 @@ export interface Dependant {
   residentialAddress?: string;
   address?: string;
   dependantType: 'CHILD' | 'PARENT' | 'OTHER' | '';
-    isGISJointlyShared:'YES'|'NO'|'',
-    willingToForfeitGIS: 'YES'|'NO'|'',
-    placeofVerification:string;
-    bankName: string;
-    branch: string;
-    accountHolderName: string;
-    accountNumber: string;
-    ifscCode: string;
+  isGISJointlyShared: 'YES' | 'NO' | '',
+  willingToForfeitGIS: 'YES' | 'NO' | '',
+  placeofVerification: string;
+  bankName: string;
+  branch: string;
+  accountHolderName: string;
+  accountNumber: string;
+  ifscCode: string;
 }
 
 export interface DocumentInfo {
@@ -68,6 +68,7 @@ export interface DocumentInfo {
   status: 'PENDING' | 'UPLOADED' | 'ERROR';
   uploadedAt: string;
   storageName?: string;
+  url?: string;
 }
 
 export interface FormData {
@@ -100,65 +101,84 @@ const FormContext = createContext<FormContextType | undefined>(undefined);
 
 export function FormProvider({ children }: { children: ReactNode }) {
   const [formData, setFormData] = useState<FormData>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_DATA);
-    if (!saved) return initialFormData;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_DATA);
+      if (!saved) return initialFormData;
 
-    const parsed = JSON.parse(saved) as Partial<FormData>;
-    return {
-      ...initialFormData,
-      ...parsed,
-      veteranDetails: {
-        ...initialFormData.veteranDetails,
-        ...(parsed.veteranDetails ?? {}),
-      },
-      spouseDetails: {
-        ...initialFormData.spouseDetails,
-        ...(parsed.spouseDetails ?? {}),
-      },
-      bankDetails: {
-        ...initialFormData.bankDetails,
-        ...(parsed.bankDetails ?? {}),
-      },
-      dependants: parsed.dependants ?? [],
-      documents: parsed.documents ?? [],
-    };
+      const parsed = JSON.parse(saved) as Partial<FormData>;
+      return {
+        ...initialFormData,
+        ...parsed,
+        veteranDetails: {
+          ...initialFormData.veteranDetails,
+          ...(parsed.veteranDetails ?? {}),
+        },
+        spouseDetails: {
+          ...initialFormData.spouseDetails,
+          ...(parsed.spouseDetails ?? {}),
+        },
+        bankDetails: {
+          ...initialFormData.bankDetails,
+          ...(parsed.bankDetails ?? {}),
+        },
+        dependants: Array.isArray(parsed.dependants) ? parsed.dependants : [],
+        documents: Array.isArray(parsed.documents) ? parsed.documents : [],
+      };
+    } catch (error) {
+      console.error('Failed to parse form data from localStorage:', error);
+      localStorage.removeItem(STORAGE_KEY_DATA);
+      return initialFormData;
+    }
   });
-  
+
   const [currentStep, setCurrentStep] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_STEP);
-    return saved ? parseInt(saved, 10) : 1;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_STEP);
+      const parsed = saved ? parseInt(saved, 10) : 1;
+      return isNaN(parsed) || parsed < 1 ? 1 : parsed;
+    } catch {
+      return 1;
+    }
   });
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(formData));
+    try {
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(formData));
+    } catch (error) {
+      console.error('Failed to save form data to localStorage:', error);
+    }
   }, [formData]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY_STEP, currentStep.toString());
+    try {
+      localStorage.setItem(STORAGE_KEY_STEP, currentStep.toString());
+    } catch (error) {
+      console.error('Failed to save step to localStorage:', error);
+    }
   }, [currentStep]);
 
-  const updateVeteranDetails = (data: Partial<VeteranDetails>) => {
+  const updateVeteranDetails = useCallback((data: Partial<VeteranDetails>) => {
     setFormData(prev => ({
       ...prev,
       veteranDetails: { ...prev.veteranDetails, ...data },
     }));
-  };
+  }, []);
 
-  const updateSpouseDetails = (data: Partial<SpouseDetails>) => {
+  const updateSpouseDetails = useCallback((data: Partial<SpouseDetails>) => {
     setFormData(prev => ({
       ...prev,
       spouseDetails: { ...prev.spouseDetails, ...data },
     }));
-  };
+  }, []);
 
-  const updateBankDetails = (data: Partial<BankDetails>) => {
+  const updateBankDetails = useCallback((data: Partial<BankDetails>) => {
     setFormData(prev => ({
       ...prev,
       bankDetails: { ...prev.bankDetails, ...data },
     }));
-  };
+  }, []);
 
-  const addDependant = () => {
+  const addDependant = useCallback(() => {
     const newDependant: Dependant = {
       id: crypto.randomUUID(),
       fullName: '',
@@ -167,75 +187,87 @@ export function FormProvider({ children }: { children: ReactNode }) {
       contactNumber: '',
       residentialAddress: '',
       dependantType: '',
-        isGISJointlyShared:'',
-        willingToForfeitGIS: '',
-        bankName: '',
-        placeofVerification:'',
-        branch: '',
-        accountHolderName: '',
-        accountNumber: '',
-        ifscCode: '',
+      isGISJointlyShared: '',
+      willingToForfeitGIS: '',
+      bankName: '',
+      placeofVerification: '',
+      branch: '',
+      accountHolderName: '',
+      accountNumber: '',
+      ifscCode: '',
     };
     setFormData(prev => ({
       ...prev,
       dependants: [...prev.dependants, newDependant],
     }));
-  };
+  }, []);
 
-  const updateDependant = (id: string, data: Partial<Dependant>) => {
+  const updateDependant = useCallback((id: string, data: Partial<Dependant>) => {
     setFormData(prev => ({
       ...prev,
       dependants: prev.dependants.map(dep =>
         dep.id === id ? { ...dep, ...data } : dep
       ),
     }));
-  };
+  }, []);
 
-  const removeDependant = (id: string) => {
+  const removeDependant = useCallback((id: string) => {
     setFormData(prev => ({
       ...prev,
       dependants: prev.dependants.filter(dep => dep.id !== id),
     }));
-  };
+  }, []);
 
-  const updateDocuments = (docs: DocumentInfo[]) => {
+  const updateDocuments = useCallback((docs: DocumentInfo[]) => {
     setFormData(prev => ({
       ...prev,
       documents: docs,
     }));
-  };
+  }, []);
 
-  const submitForm = () => {
+  const submitForm = useCallback(() => {
     setFormData(prev => ({
       ...prev,
       status: 'LOCKED',
     }));
-  };
+  }, []);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData(initialFormData);
     setCurrentStep(1);
     localStorage.removeItem(STORAGE_KEY_DATA);
     localStorage.removeItem(STORAGE_KEY_STEP);
-  };
+  }, []);
+
+  const contextValue = useMemo(() => ({
+    formData,
+    currentStep,
+    setCurrentStep,
+    updateVeteranDetails,
+    updateSpouseDetails,
+    updateBankDetails,
+    addDependant,
+    updateDependant,
+    removeDependant,
+    updateDocuments,
+    submitForm,
+    resetForm,
+  }), [
+    formData,
+    currentStep,
+    updateVeteranDetails,
+    updateSpouseDetails,
+    updateBankDetails,
+    addDependant,
+    updateDependant,
+    removeDependant,
+    updateDocuments,
+    submitForm,
+    resetForm
+  ]);
 
   return (
-    <FormContext.Provider
-      value={{
-        formData,
-        currentStep,
-        setCurrentStep,
-        updateVeteranDetails,
-        updateSpouseDetails,
-        updateBankDetails,
-        addDependant,
-        updateDependant,
-        removeDependant,
-        updateDocuments,
-        submitForm,
-        resetForm,
-      }}
-    >
+    <FormContext.Provider value={contextValue}>
       {children}
     </FormContext.Provider>
   );

@@ -1,0 +1,126 @@
+/* Shared official letter formatting styles - Optimized for html2canvas */
+/* All letters MUST fit on a single A4 page */
+@font-face {
+    font-family: 'Times New Roman';
+    src: local('Times New Roman');
+}
+
+body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    color: #000;
+}
+
+.page {
+    width: 210mm;
+    margin: 0;
+    padding: 15mm 18mm;
+    background: white;
+    box-sizing: border-box;
+}
+
+.section {
+    margin-bottom: 12px;
+    width: 100%;
+    clear: both;
+}
+
+.bold {
+    font-weight: bold;
+}
+
+.underline {
+    text-decoration: underline;
+}
+
+.center {
+    text-align: center;
+}
+
+.right {
+    text-align: right;
+}
+
+/* Header blocks */
+.header-block {
+    margin-bottom: 14px;
+}
+
+/* Paragraph and Indent Logic - Using padding/negative indent for robust html2canvas support */
+.para-container {
+    margin-bottom: 12px;
+    padding-left: 40px;
+    position: relative;
+    text-align: justify;
+}
+
+.para-no {
+    position: absolute;
+    left: 0;
+    width: 35px;
+}
+
+/* Sub-details table alignment */
+.para-sub {
+    margin-top: 8px;
+}
+
+.sub-details-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sub-details-table td {
+    padding: 1px 0;
+    vertical-align: top;
+}
+
+.sub-label {
+    width: 35px;
+}
+
+.sub-field {
+    width: 180px;
+}
+
+.sub-colon {
+    width: 25px;
+}
+
+.sub-value {
+    font-weight: normal;
+}
+
+/* Signature block */
+.signature {
+    margin-top: 30px;
+    display: block;
+    text-align: right;
+    min-width: 200px;
+    clear: both;
+}
+
+/* Annexure section - listed items (text only, not the actual file attachments) */
+.annexure {
+    margin-top: 25px;
+    clear: both;
+    font-size: 10pt;
+}
+
+.annexure ol {
+    margin-top: 3px;
+    padding-left: 20px;
+}
+
+.annexure li {
+    margin-bottom: 1px;
+}
+
+@media print {
+    .page {
+        padding: 0;
+    }
+}

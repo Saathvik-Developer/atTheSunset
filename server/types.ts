@@ -46,14 +46,14 @@ export interface Dependant {
   residentialAddress?: string;
   address?: string;
   dependantType: 'CHILD' | 'PARENT' | 'OTHER' | '';
-    isGISJointlyShared:'YES'|'NO'|'',
-    willingToForfeitGIS: 'YES'|'NO'|'',
-    placeofVerification:string;
-    bankName: string;
-    branch: string;
-    accountHolderName: string;
-    accountNumber: string;
-    ifscCode: string;
+  isGISJointlyShared: 'YES' | 'NO' | '',
+  willingToForfeitGIS: 'YES' | 'NO' | '',
+  placeofVerification: string;
+  bankName: string;
+  branch: string;
+  accountHolderName: string;
+  accountNumber: string;
+  ifscCode: string;
 }
 
 export interface DocumentInfo {
@@ -63,6 +63,7 @@ export interface DocumentInfo {
   status: 'PENDING' | 'UPLOADED' | 'ERROR';
   uploadedAt: string;
   storageName?: string;
+  url?: string;
 }
 
 export interface FormData {

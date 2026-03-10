@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AVIC CLAIM</title>
+</head>
+
+<body>
+    <div class="page">
+        <div class="section header-block">
+            <div class="bold">From</div>
+            {{ADDRESS}}<br />
+            Mobile Number: {{MOBILE_NUMBER}}
+        </div>
+
+        <div class="section header-block">
+            <div class="bold">To</div>
+            Air Veterans Insurance Council (AVIC),<br />
+            AFGIS Building, Subroto Park,<br />
+            New Delhi - 110010
+        </div>
+
+        <div class="section center bold" style="margin: 20px 0;">
+            CLAIM FOR AIR VETERANS INSURANCE (AVIC)<br />
+            <span class="underline">INTIMATION OF DEATH AND SETTLEMENT OF INSURANCE CLAIM</span>
+        </div>
+
+        <div class="section">Sir/Madam,</div>
+
+        <div class="para-container">
+            <span class="para-no">1.</span>
+            <div class="para-text">
+                I regret to inform you that my {{VETERAN_RELATION}} {{VETERAN_NAME}} ({{SERVICE_NO}})
+                expired on <strong>{{DATE_OF_DEATH}}</strong>.
+                (Copy of Death Certificate attached).
+            </div>
+        </div>
+
+        <div class="para-container">
+            <span class="para-no">2.</span>
+            <div class="para-text">
+                It is requested to process the insurance claim under the AVIC scheme in my favour.
+                Further, I state that I am the legally eligible heir ({{CLAIMANT_TITLE}}) of the deceased Veteran.
+            </div>
+        </div>
+
+        <div class="para-container">
+            <span class="para-no">3.</span>
+            <div class="para-text">
+                Necessary documents required for processing the claim are enclosed herewith for your kind perusal and
+                action.
+            </div>
+        </div>
+
+        <div class="signature">
+            Yours faithfully,<br /><br /><br />
+            ({{SPOUSE_NAME}})<br />
+            {{CLAIMANT_TITLE}}
+        </div>
+
+        <div class="annexure">
+            <div class="bold underline">Annexure:</div>
+            <ol>
+                <li>Copy of Death Certificate</li>
+                <li>Copy of PPO</li>
+                <li>Copy of Bank Passbook / Cancelled Cheque</li>
+                <li>Copy of Aadhaar Card</li>
+            </ol>
+        </div>
+    </div>
+</body>
+
+</html>

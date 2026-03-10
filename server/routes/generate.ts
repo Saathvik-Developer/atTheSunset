@@ -91,7 +91,7 @@ router.post('/:letterType', async (req, res) => {
 
         const formData = body as ServerFormData;
 
-        const annexureFilePaths: string[] = [];
+        const annexureInputs: string[] = [];
 
         if (caseId && annexureIds.length > 0) {
             const caseDir = path.join(process.cwd(), 'uploads', caseId);
@@ -104,6 +104,13 @@ router.post('/:letterType', async (req, res) => {
                     continue;
                 }
 
+                // Prioritize Vercel Blob URL
+                if (doc.url) {
+                    annexureInputs.push(doc.url);
+                    continue;
+                }
+
+                // Fallback to local storage
                 const storageName = getDocStorageName(doc);
                 if (!storageName) {
                     missingAnnexures.push(annexureId);
@@ -116,7 +123,7 @@ router.post('/:letterType', async (req, res) => {
                     continue;
                 }
 
-                annexureFilePaths.push(filePath);
+                annexureInputs.push(filePath);
             }
 
             if (missingAnnexures.length > 0) {
@@ -165,8 +172,8 @@ router.post('/:letterType', async (req, res) => {
         /* 2️⃣ Filter annexure documents */
         const annexurePdfs: Buffer[] = [];
 
-        for (const filePath of annexureFilePaths) {
-            const pdf = await fileToPdfBuffer(filePath);
+        for (const input of annexureInputs) {
+            const pdf = await fileToPdfBuffer(input);
             annexurePdfs.push(pdf);
         }
 

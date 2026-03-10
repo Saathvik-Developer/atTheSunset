@@ -1,12 +1,12 @@
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:3001',
+  BASE_URL: import.meta.env.VITE_API_URL || '',
   TIMEOUT: parseInt(import.meta.env.VITE_API_TIMEOUT || '30000'),
   API_KEY: import.meta.env.VITE_API_KEY,
   ENDPOINTS: {
-    UPLOAD: '/upload',
-    GENERATE: '/generate',
-    GENERATE_STATIC: '/generate/static',
+    UPLOAD: '/api/upload',
+    GENERATE: '/api/generate',
+    GENERATE_STATIC: '/api/generate/static',
     FILES: '/api/files',
     DOWNLOAD: '/api/download',
   }
@@ -19,7 +19,7 @@ export const FILE_CONFIG = {
   ALLOWED_MIME_TYPES: [
     'application/pdf',
     'image/jpeg',
-    'image/jpg', 
+    'image/jpg',
     'image/png'
   ]
 };
@@ -34,11 +34,11 @@ export const getApiUrl = (endpoint: string) => {
 // Get authentication headers
 export const getAuthHeaders = () => {
   const headers: Record<string, string> = {};
-  
+
   if (API_CONFIG.API_KEY) {
     headers['X-API-Key'] = API_CONFIG.API_KEY;
   }
-  
+
   return headers;
 };
 
@@ -46,11 +46,11 @@ export const getAuthHeaders = () => {
 export const handleApiResponse = async (response: Response) => {
   if (!response.ok) {
     let errorMessage = `API Error: ${response.status}`;
-    
+
     try {
       const errorData = await response.json();
       errorMessage = errorData.error || errorMessage;
-      
+
       if (errorData.code === 'RATE_LIMIT_EXCEEDED') {
         throw new Error(`Rate limit exceeded. Try again in ${errorData.retryAfter} seconds.`);
       }
@@ -58,7 +58,7 @@ export const handleApiResponse = async (response: Response) => {
       const errorText = await response.text().catch(() => 'Unknown error');
       errorMessage = `${errorMessage} - ${errorText}`;
     }
-    
+
     throw new Error(errorMessage);
   }
   return response.json();

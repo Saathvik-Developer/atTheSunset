@@ -1,4 +1,5 @@
 
+import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, Save } from 'lucide-react';
 
@@ -13,7 +14,7 @@ interface FooterProps {
   status: 'DRAFT' | 'SUBMITTED' | 'LOCKED';
 }
 
-export function Footer({
+export const Footer = memo(function Footer({
   currentStep,
   totalSteps,
   onPrevious,
@@ -24,22 +25,22 @@ export function Footer({
   status,
 }: FooterProps) {
   return (
-    <footer className="h-footer bg-card border-t border-border flex items-center justify-between px-6">
-      <div className="flex items-center gap-4">
+    <footer className="h-14 bg-card border-t border-border flex items-center justify-between px-4 shrink-0">
+      <div className="flex items-center gap-2">
         <Button
           variant="navigationOutline"
           onClick={onPrevious}
           disabled={currentStep === 1}
-          className="gap-2"
+          size="sm"
         >
-          <ChevronLeft className="w-4 h-4" />
-          Previous
+          <ChevronLeft className="w-3 h-3" />
+          <span className="hidden sm:inline">Previous</span>
         </Button>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <span
-          className={`status-badge ${
+          className={`status-badge text-[10px] ${
             status === 'DRAFT'
               ? 'status-draft'
               : status === 'SUBMITTED'
@@ -49,42 +50,42 @@ export function Footer({
         >
           {status}
         </span>
-        <span className="text-sm text-muted-foreground">
-          Step {currentStep} of {totalSteps}
+        <span className="text-xs text-muted-foreground">
+          Step {currentStep}/{totalSteps}
         </span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <Button
           variant="secondary"
           onClick={onSave}
-          className="gap-2"
+          size="sm"
           disabled={status === 'LOCKED'}
         >
-          <Save className="w-4 h-4" />
-          Save Draft
+          <Save className="w-3 h-3" />
+          <span className="hidden sm:inline">Save</span>
         </Button>
         {!isLastStep ? (
           <Button
             variant="navigation"
             onClick={onNext}
             disabled={!canProceed}
-            className="gap-2"
+            size="sm"
           >
-            Next
-            <ChevronRight className="w-4 h-4" />
+            <span className="hidden sm:inline">Next</span>
+            <ChevronRight className="w-3 h-3" />
           </Button>
         ) : (
           <Button
             variant="gold"
             onClick={onNext}
             disabled={!canProceed || status === 'LOCKED'}
-            className="gap-2"
+            size="sm"
           >
-            Submit Record
+            Submit
           </Button>
         )}
       </div>
     </footer>
   );
-}
+});

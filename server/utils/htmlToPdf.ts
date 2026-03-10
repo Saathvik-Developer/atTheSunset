@@ -1,9 +1,14 @@
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
 
 export async function htmlToPdf(html: string): Promise<Buffer> {
+    const isVercel = process.env.VERCEL === '1';
+
     const browser = await puppeteer.launch({
-        headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        args: isVercel ? chromium.args : ['--no-sandbox', '--disable-setuid-sandbox'],
+        defaultViewport: chromium.defaultViewport,
+        executablePath: isVercel ? await chromium.executablePath() : 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        headless: isVercel ? (chromium.headless as any) : true,
     });
 
     const page = await browser.newPage();

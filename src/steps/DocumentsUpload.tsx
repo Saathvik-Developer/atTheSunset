@@ -28,12 +28,16 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
     /* ===============================
        VALIDATION
     ================================ */
+    const uploadedCount = REQUIRED_DOCUMENTS.filter(req =>
+        (documents ?? []).some(d => d.id === req.id && d.status === 'UPLOADED')
+    ).length;
+    const missingCount = REQUIRED_DOCUMENTS.length - uploadedCount;
+
     useEffect(() => {
-        const allUploaded = REQUIRED_DOCUMENTS.every(req =>
-            (documents ?? []).some(d => d.id === req.id && d.status === 'UPLOADED')
-        );
-        onValidationChange(allUploaded);
-    }, [documents, onValidationChange]);
+        // Always allow proceeding — uploads are advisory, not blocking
+        onValidationChange(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [documents]);
 
     /* ===============================
        FILE UPLOAD HANDLER
@@ -46,10 +50,11 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
         if (!file) return;
 
         // File validation
-        if (file.size > FILE_CONFIG.MAX_SIZE) {
+        const maxSize = FILE_CONFIG.MAX_SIZE;
+        if (file.size > maxSize) {
             toast({
                 title: 'File Too Large',
-                description: `Maximum file size is ${FILE_CONFIG.MAX_SIZE / (1024 * 1024)}MB`,
+                description: `Maximum file size is ${maxSize / (1024 * 1024)}MB`,
                 variant: 'destructive'
             });
             return;
@@ -81,31 +86,42 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
             fd.append('caseId', caseId);
             fd.append('docId', docId);
 
-            const res = await fetch(getApiUrl(API_CONFIG.ENDPOINTS.UPLOAD), {
+            const uploadUrl = getApiUrl(API_CONFIG.ENDPOINTS.UPLOAD);
+
+            const res = await fetch(uploadUrl, {
                 method: 'POST',
                 headers: getAuthHeaders(),
                 body: fd,
             });
 
-            if (!res.ok) throw new Error('Upload failed');
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => ({ error: 'Upload failed' }));
+                throw new Error(errorData.error || 'Upload failed');
+            }
 
             const uploaded: DocumentInfo = await res.json();
 
+            // Handle both local server and Vercel Blob response formats
             const updatedDocs = [
                 ...(documents ?? []).filter(d => d.id !== docId),
-                uploaded
+                {
+                    ...uploaded,
+                    status: 'UPLOADED' as const
+                }
             ];
 
             updateDocuments(updatedDocs);
 
             toast({
                 title: 'Upload Successful',
-                description: `${file.name} uploaded successfully`
+                description: `${file.name} uploaded successfully`,
+                variant: 'default'
             });
-        } catch (err) {
+        } catch (err: any) {
+            console.error('Upload error:', err);
             toast({
                 title: 'Upload Failed',
-                description: 'Please try again',
+                description: err.message || 'Please try again',
                 variant: 'destructive'
             });
         } finally {
@@ -124,35 +140,56 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
        UI
     ================================ */
     return (
-        <div className="h-full animate-fade-in">
-            <h2 className="official-heading mb-4">Required Documents</h2>
+        <div className="h-full animate-fade-in space-y-6">
+            <div>
+                <h2 className="official-heading text-2xl font-bold tracking-tight">Required Documents</h2>
+                <p className="text-muted-foreground mt-1">Please upload the following documents for verification. All documents must be clear and legible.</p>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {missingCount > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800 flex items-center gap-2">
+                    <span className="font-bold text-amber-600">⚠</span>
+                    <span>{missingCount} of {REQUIRED_DOCUMENTS.length} document(s) not yet uploaded. You may proceed, but please upload all documents for complete processing.</span>
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {REQUIRED_DOCUMENTS.map(doc => {
                     const uploaded = getDoc(doc.id);
                     const isUploading = uploading[doc.id];
 
                     return (
-                        <div key={doc.id} className="form-section p-4 border rounded">
-                            <div className="flex justify-between mb-2">
-                                <div>
-                                    <h4 className="font-semibold text-sm">{doc.name}</h4>
-                                    <p className="text-xs text-muted-foreground">
+                        <div key={doc.id} className={`form-section p-5 transition-all duration-200 border-2 ${uploaded ? 'border-green-100 bg-green-50/30' : 'border-slate-100 hover:border-slate-200'} rounded-xl shadow-sm`}>
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="space-y-1">
+                                    <h4 className="font-bold text-sm text-slate-900">{doc.name}</h4>
+                                    <p className="text-xs text-slate-500 italic">
                                         {doc.description}
                                     </p>
                                 </div>
-                                {uploaded && <CheckCircle className="text-green-500" />}
+                                {uploaded && (
+                                    <div className="bg-green-100 p-1.5 rounded-full">
+                                        <CheckCircle className="text-green-600 h-4 w-4" />
+                                    </div>
+                                )}
                             </div>
 
                             {uploaded ? (
-                                <div className="flex justify-between items-center bg-muted p-2 rounded text-xs">
-                                    <span className="truncate">{uploaded.name}</span>
-                                    <button onClick={() => removeDocument(doc.id)}>
-                                        <X size={14} />
+                                <div className="flex justify-between items-center bg-white/80 backdrop-blur-sm border border-green-200 p-3 rounded-lg text-xs animate-in fade-in slide-in-from-bottom-2">
+                                    <div className="flex items-center gap-2 overflow-hidden">
+                                        <div className="bg-green-100 px-2 py-0.5 rounded text-[10px] font-bold text-green-700 uppercase tracking-wider">OK</div>
+                                        <span className="truncate font-medium text-slate-700">{uploaded.name}</span>
+                                    </div>
+                                    <button
+                                        onClick={() => removeDocument(doc.id)}
+                                        className="p-1 hover:bg-red-50 hover:text-red-500 rounded-full transition-colors"
+                                        title="Remove document"
+                                    >
+                                        <X size={16} />
                                     </button>
                                 </div>
                             ) : (
-                                <>
+                                <div className="space-y-3">
                                     <input
                                         type="file"
                                         id={`file-${doc.id}`}
@@ -164,18 +201,24 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
 
                                     <label
                                         htmlFor={`file-${doc.id}`}
-                                        className="flex items-center justify-center gap-2 border-2 border-dashed py-2 rounded cursor-pointer hover:bg-accent/30"
+                                        className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-200 py-6 rounded-lg cursor-pointer transition-all ${isUploading ? 'bg-slate-50 cursor-not-allowed opacity-70' : 'hover:bg-indigo-50/50 hover:border-indigo-300 group'}`}
                                     >
                                         {isUploading ? (
-                                            <span className="text-sm">Uploading...</span>
+                                            <div className="flex flex-col items-center gap-2">
+                                                <div className="h-5 w-5 border-2 border-indigo-600 border-t-transparent animate-spin rounded-full"></div>
+                                                <span className="text-xs font-semibold text-indigo-600">Uploading...</span>
+                                            </div>
                                         ) : (
                                             <>
-                                                <Upload size={16} />
-                                                <span className="text-sm">Upload File</span>
+                                                <div className="p-2 bg-slate-50 rounded-full group-hover:bg-indigo-100 transition-colors">
+                                                    <Upload size={20} className="text-slate-400 group-hover:text-indigo-600" />
+                                                </div>
+                                                <span className="text-xs font-semibold text-slate-600 group-hover:text-indigo-700">Choose File</span>
+                                                <span className="text-[10px] text-slate-400 font-medium">PDF, JPG, PNG (Max 10MB)</span>
                                             </>
                                         )}
                                     </label>
-                                </>
+                                </div>
                             )}
                         </div>
                     );

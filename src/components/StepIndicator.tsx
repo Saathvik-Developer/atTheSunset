@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 
@@ -14,40 +14,40 @@ interface StepIndicatorProps {
   onStepClick?: (step: number) => void;
 }
 
-export function StepIndicator({ steps, currentStep, onStepClick }: StepIndicatorProps) {
+export const StepIndicator = memo(function StepIndicator({ steps, currentStep, onStepClick }: StepIndicatorProps) {
   return (
-    <div className="flex items-center justify-center w-full">
+    <div className="flex items-center justify-center w-full gap-1">
       {steps.map((step, index) => (
         <React.Fragment key={step.number}>
           <button
             onClick={() => onStepClick?.(step.number)}
             disabled={step.number > currentStep}
             className={cn(
-              'flex flex-col items-center transition-all group',
+              'flex flex-col items-center transition-all duration-200 group',
               step.number <= currentStep ? 'cursor-pointer' : 'cursor-not-allowed'
             )}
           >
             <div
               className={cn(
-                'w-10 h-10 rounded-sm flex items-center justify-center text-sm font-bold transition-all border-2',
+                'w-9 h-9 rounded-md flex items-center justify-center text-xs font-bold transition-all duration-200 border-2',
                 step.number === currentStep
-                  ? 'bg-accent text-accent-foreground border-accent shadow-md'
+                  ? 'bg-gradient-to-br from-amber-400 to-yellow-600 text-white border-amber-500 shadow-md'
                   : step.number < currentStep
                   ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-muted text-muted-foreground border-border'
+                  : 'bg-muted/50 text-muted-foreground border-border'
               )}
             >
               {step.number < currentStep ? (
-                <Check className="w-5 h-5" />
+                <Check className="w-4 h-4" />
               ) : (
                 step.number
               )}
             </div>
             <span
               className={cn(
-                'mt-2 text-xs font-medium uppercase tracking-wider hidden md:block',
+                'mt-1.5 text-[10px] font-medium uppercase tracking-wider hidden sm:block transition-all duration-200',
                 step.number === currentStep
-                  ? 'text-accent'
+                  ? 'text-amber-600 font-semibold'
                   : step.number < currentStep
                   ? 'text-primary'
                   : 'text-muted-foreground'
@@ -59,7 +59,7 @@ export function StepIndicator({ steps, currentStep, onStepClick }: StepIndicator
           {index < steps.length - 1 && (
             <div
               className={cn(
-                'h-0.5 w-12 md:w-24 mx-2',
+                'h-0.5 flex-1 mx-1 min-w-[20px] rounded-full transition-all duration-300',
                 step.number < currentStep ? 'bg-primary' : 'bg-border'
               )}
             />
@@ -68,4 +68,4 @@ export function StepIndicator({ steps, currentStep, onStepClick }: StepIndicator
       ))}
     </div>
   );
-}
+});
