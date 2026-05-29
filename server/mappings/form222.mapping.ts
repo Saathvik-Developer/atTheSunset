@@ -2,8 +2,8 @@ import { FormData, TemplateData } from '../types';
 import { getClaimantInfo, safe } from './helpers';
 
 export function mapForm222(formData: FormData): TemplateData {
-    const { veteranDetails, spouseDetails, childDetails, bankDetails } = formData;
-    const claimant = getClaimantInfo(veteranDetails, spouseDetails, childDetails);
+    const { veteranDetails, spouseDetails, bankDetails } = formData;
+    const claimant = getClaimantInfo(formData);
 
     return {
         CLAIMANT_NAME: safe(claimant.name),
