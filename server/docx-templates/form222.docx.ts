@@ -164,15 +164,14 @@ export function buildForm222Docx(data: Record<string, string>, annexures: any[] 
                     }),
                     new Paragraph({
                         alignment: AlignmentType.JUSTIFIED,
-                        spacing: { line: 280 },
+                        spacing: { line: 280, after: 240 },
                         children: [
                             new TextRun({ text: "2.        I am eligible for the said benefits for ", ...runOpts }),
                             padUnderline(share, 10),
                             new TextRun({ text: "% share, payable as per the rules and regulations of the Society. I say that I receive the payment of insurance benefits as a trustee being the nominee and undertake to disburse the same amongst all other eligible legal heirs of my ", ...runOpts }),
                             padUnderline(legalHeir, 20),
                             new TextRun({ text: " (Spouse/Son/Daughter etc) in accordance with Law of Succession. I undertake to indemnify the Society i.e. AFGIS from all claims, demands, losses, litigation expenses and undertake to refund the entire amounts along with interest @ 12% p.a (or as applicable from time to time) or any demand of whatsoever nature in the event of any dispute in r/o the death benefits received by me.", ...runOpts })
-                        ],
-                        spacing: { after: 240 }
+                        ]
                     }),
 
                     // Documents Checklist
