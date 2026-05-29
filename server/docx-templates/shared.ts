@@ -179,7 +179,7 @@ export function createAnnexureList(items: string[]): Paragraph[] {
     return paras;
 }
 
-export function createAnnexureSection(imageBuffer: Buffer, extension: string): any {
+export function createAnnexureSection(imageBuffer: Buffer, extension: string, name: string): any {
     return {
         properties: {
             type: SectionType.NEXT_PAGE,
@@ -193,6 +193,17 @@ export function createAnnexureSection(imageBuffer: Buffer, extension: string): a
             },
         },
         children: [
+            new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                    new TextRun({ 
+                        text: `[Annexure: ${name}]`, 
+                        bold: true,
+                        ...defaultRunOptions 
+                    }),
+                ],
+                spacing: { after: 240 },
+            }),
             new Paragraph({
                 children: [
                     new ImageRun({

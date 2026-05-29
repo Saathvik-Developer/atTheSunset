@@ -160,7 +160,7 @@ router.post('/:letterType', async (req, res) => {
             try {
                 const imgData = await fileToImageBuffer(input);
                 if (imgData) {
-                    annexureSections.push(createAnnexureSection(imgData.buffer, imgData.extension));
+                    annexureSections.push(createAnnexureSection(imgData.buffer, imgData.extension, name));
                 } else {
                     // PDF or other - add placeholder
                     annexureSections.push({
