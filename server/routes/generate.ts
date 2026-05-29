@@ -89,24 +89,31 @@ router.post('/:letterType', async (req, res) => {
                     continue;
                 }
 
-                if (doc.url) {
+                if (doc.url && doc.url.startsWith('http')) {
                     annexureInputs.push(doc.url);
                     annexureNames.push(doc.name);
                     continue;
                 }
 
-                const storageName = getDocStorageName(doc);
-                if (!storageName) {
-                    continue;
+                let filePath = '';
+                if (doc.url && doc.url.startsWith('/api/files/')) {
+                    const parts = doc.url.split('/');
+                    if (parts.length >= 5) {
+                        filePath = path.join(process.cwd(), 'uploads', parts[3], parts.slice(4).join('/'));
+                    }
+                }
+                
+                if (!filePath || !fs.existsSync(filePath)) {
+                    const storageName = getDocStorageName(doc);
+                    if (storageName) {
+                        filePath = path.join(caseDir, storageName);
+                    }
                 }
 
-                const filePath = path.join(caseDir, storageName);
-                if (!fs.existsSync(filePath)) {
-                    continue;
+                if (filePath && fs.existsSync(filePath)) {
+                    annexureInputs.push(filePath);
+                    annexureNames.push(doc.name);
                 }
-
-                annexureInputs.push(filePath);
-                annexureNames.push(doc.name);
             }
         }
 
