@@ -1,8 +1,8 @@
-import { Document, Paragraph, TextRun, AlignmentType, Table, TableRow, TableCell, BorderStyle, WidthType, HeightRule, UnderlineType, VerticalAlign } from 'docx';
+import { Document, Paragraph, TextRun, AlignmentType, Table, TableRow, TableCell, BorderStyle, WidthType, HeightRule, UnderlineType, VerticalAlign, TabStopType, TabStopPosition } from 'docx';
 import { defaultRunOptions } from './shared';
 
-const FONT_SIZE = 20; // 10pt to ensure single page
-const FONT_NAME = 'Times New Roman';
+const FONT_SIZE = 20; // 10pt
+const FONT_NAME = 'Arial'; // Using Arial to closely match Image 2 sans-serif look (or Times, but Arial is safer for forms)
 
 const runOpts = {
     font: FONT_NAME,
@@ -23,38 +23,23 @@ const noBorders = {
     insideVertical: { style: BorderStyle.NONE, size: 0, color: "auto" },
 };
 
-const bottomBorder = {
-    ...noBorders,
-    bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
-};
-
 function safe(val: string | undefined | null): string {
     return val || '';
 }
 
-// Helper to create a single row with multiple cells.
-// isField = true means the cell will have a bottom border (underline) and centered text.
-function createFillableTable(cells: { text: string, isField: boolean, widthPct: number }[]): Table {
-    return new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: noBorders,
-        rows: [
-            new TableRow({
-                children: cells.map(c => new TableCell({
-                    width: { size: c.widthPct, type: WidthType.PERCENTAGE },
-                    borders: c.isField ? bottomBorder : noBorders,
-                    verticalAlign: VerticalAlign.BOTTOM,
-                    children: [
-                        new Paragraph({
-                            alignment: c.isField ? AlignmentType.CENTER : AlignmentType.LEFT,
-                            children: [new TextRun({ text: c.text, ...runOpts })],
-                            spacing: { before: 60, after: 60 }
-                        })
-                    ]
-                }))
-            })
-        ]
-    });
+// Pads a string with non-breaking spaces to achieve a minimum visual length
+function padUnderline(text: string, minChars: number): TextRun {
+    const s = safe(text);
+    let padded = s;
+    if (s.length < minChars) {
+        const diff = minChars - s.length;
+        const padL = Math.floor(diff / 2);
+        const padR = diff - padL;
+        padded = '\u00A0'.repeat(padL) + s + '\u00A0'.repeat(padR);
+    } else {
+        padded = '\u00A0' + s + '\u00A0'; // Always add at least a little padding
+    }
+    return new TextRun({ text: padded, underline: { type: UnderlineType.SINGLE }, ...runOpts });
 }
 
 export function buildForm222Docx(data: Record<string, string>, annexures: any[] = []): Document {
@@ -77,11 +62,13 @@ export function buildForm222Docx(data: Record<string, string>, annexures: any[] 
     const address1 = safe(data['ADDRESS_LINE1']);
     const address2 = safe(data['ADDRESS_LINE2']);
     const address3 = safe(data['ADDRESS_LINE3']);
-    const address4 = safe(data['ADDRESS_LINE4']);
     
     const mobile = safe(data['MOBILE_NO']);
     const date = safe(data['DATE']);
     const email = safe(data['EMAIL_ID']);
+    const place = safe(data['PLACE']);
+
+    const RIGHT_TAB = 10460; // 8.27in - 1in margins = 7.27in = 10468 twips
 
     const doc = new Document({
         sections: [
@@ -105,7 +92,7 @@ export function buildForm222Docx(data: Record<string, string>, annexures: any[] 
                     new Paragraph({
                         alignment: AlignmentType.RIGHT,
                         children: [new TextRun({ text: "(To be raised in single copy)", ...runOpts })],
-                        spacing: { after: 120 }
+                        spacing: { after: 200 }
                     }),
 
                     // Main Title Center
@@ -119,160 +106,195 @@ export function buildForm222Docx(data: Record<string, string>, annexures: any[] 
                     }),
                     new Paragraph({
                         alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "Part – I", ...boldOpts })]
-                    }),
-                    new Paragraph({
-                        alignment: AlignmentType.CENTER,
-                        children: [new TextRun({ text: "(To be completed by the claimant)", ...runOpts })],
-                        spacing: { after: 120 }
+                        children: [new TextRun({ text: "Part – I (To be completed by the claimant)", ...boldOpts, underline: { type: UnderlineType.SINGLE } })],
+                        spacing: { after: 240 }
                     }),
 
                     // Particulars
                     new Paragraph({
                         children: [new TextRun({ text: "Particulars", ...boldOpts, underline: { type: UnderlineType.SINGLE } })],
-                        spacing: { after: 120 }
+                        spacing: { after: 200 }
                     }),
 
-                    // 1. Fillable lines using robust tables
-                    createFillableTable([
-                        { text: "1.     I, ", isField: false, widthPct: 10 },
-                        { text: claimantName, isField: true, widthPct: 50 },
-                        { text: " (Name)", isField: false, widthPct: 40 },
-                    ]),
-                    createFillableTable([
-                        { text: "        ", isField: false, widthPct: 10 },
-                        { text: relation, isField: true, widthPct: 25 },
-                        { text: " (relation) of Late ", isField: false, widthPct: 30 },
-                        { text: serviceNo, isField: true, widthPct: 35 },
-                    ]),
-                    createFillableTable([
-                        { text: "        (Service No)", isField: false, widthPct: 25 },
-                        { text: rank, isField: true, widthPct: 20 },
-                        { text: " (Rank) ", isField: false, widthPct: 15 },
-                        { text: veteranName, isField: true, widthPct: 40 },
-                    ]),
-                    createFillableTable([
-                        { text: "        (Name) who died on ", isField: false, widthPct: 35 },
-                        { text: dateOfDeath, isField: true, widthPct: 20 },
-                        { text: " due to ", isField: false, widthPct: 15 },
-                        { text: causeOfDeath, isField: true, widthPct: 30 },
-                    ]),
-                    new Paragraph({
-                        children: [new TextRun({ text: "        (cause of death) request Air Force Group Insurance Society to remit the amount due to me under Air Veterans Insurance Cover to my SB A/c No:", ...runOpts })],
-                        spacing: { before: 60, after: 60 }
-                    }),
-                    createFillableTable([
-                        { text: "        ", isField: false, widthPct: 10 },
-                        { text: accountNo, isField: true, widthPct: 90 },
-                    ]),
-                    createFillableTable([
-                        { text: "        Bank Name ", isField: false, widthPct: 20 },
-                        { text: bankName, isField: true, widthPct: 40 },
-                        { text: " Branch ", isField: false, widthPct: 15 },
-                        { text: branch, isField: true, widthPct: 25 },
-                    ]),
-                    createFillableTable([
-                        { text: "        IFSC Code ", isField: false, widthPct: 20 },
-                        { text: ifsc, isField: true, widthPct: 80 },
-                    ]),
-
-                    new Paragraph({ spacing: { after: 120 } }), // spacer
-
-                    // Declaration
-                    new Paragraph({
-                        children: [new TextRun({ text: "Declaration", ...boldOpts, underline: { type: UnderlineType.SINGLE } })],
-                        spacing: { after: 120 }
-                    }),
+                    // Paragraph 1: continuous wrapping text
                     new Paragraph({
                         alignment: AlignmentType.JUSTIFIED,
+                        spacing: { line: 360 }, // 1.5 line spacing for fillability
                         children: [
-                            new TextRun({ text: "2.	I am eligible for the said benefits for ", ...runOpts }),
-                            new TextRun({ text: share, underline: { type: UnderlineType.SINGLE }, ...runOpts }),
-                            new TextRun({ text: "% share, payable as per the rules and regulations of the Society. I say that I receive the payment of insurance benefits as a trustee being the nominee and undertake to disburse the same amongst all other eligible legal heirs of my ", ...runOpts }),
-                            new TextRun({ text: legalHeir, underline: { type: UnderlineType.SINGLE }, ...runOpts }),
-                            new TextRun({ text: " (Spouse/Son/Daughter etc) in accordance with Law of Succession.", ...runOpts })
-                        ],
-                        spacing: { after: 120 }
-                    }),
-                    new Paragraph({
-                        alignment: AlignmentType.JUSTIFIED,
-                        children: [
-                            new TextRun({ text: "I undertake to indemnify the Society i.e. AFGIS from all claims, demands, losses, litigation expenses and undertake to refund the entire amounts along with interest @ 12% p.a (or as applicable from time to time) or any demand of whatsoever nature in the event of any dispute in respect of the death benefits received by me.", ...runOpts })
-                        ],
-                        spacing: { after: 120 }
-                    }),
-
-                    // Documents Checklist
-                    new Paragraph({
-                        children: [new TextRun({ text: "3.     I am enclosing the following documents along with this claim:", ...runOpts })],
-                        spacing: { after: 60 }
-                    }),
-                    new Table({
-                        width: { size: 100, type: WidthType.PERCENTAGE },
-                        borders: noBorders,
-                        rows: [
-                            new TableRow({ children: [
-                                new TableCell({ width: { size: 90, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ children: [new TextRun({ text: "        (a)    Death Certificate", ...runOpts })] })] }),
-                                new TableCell({ width: { size: 10, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "□", size: 24, font: 'Segoe UI Symbol' })] })] })
-                            ]}),
-                            new TableRow({ children: [
-                                new TableCell({ width: { size: 90, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ children: [new TextRun({ text: "        (b)    Self attested copy of Aadhaar / PAN / Voter ID / Passport", ...runOpts })] })] }),
-                                new TableCell({ width: { size: 10, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "□", size: 24, font: 'Segoe UI Symbol' })] })] })
-                            ]}),
-                            new TableRow({ children: [
-                                new TableCell({ width: { size: 90, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ children: [new TextRun({ text: "        (c)    Copy of 1st page of Passbook & Cancelled Cheque (Individual Account)", ...runOpts })] })] }),
-                                new TableCell({ width: { size: 10, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "□", size: 24, font: 'Segoe UI Symbol' })] })] })
-                            ]})
+                            new TextRun({ text: "1.        I, ", ...runOpts }),
+                            padUnderline(claimantName, 35),
+                            new TextRun({ text: " (Name) ", ...runOpts }),
+                            padUnderline(relation, 20),
+                            new TextRun({ text: " (relation) of Late ", ...runOpts }),
+                            padUnderline(serviceNo, 25),
+                            new TextRun({ text: " (Service No) ", ...runOpts }),
+                            padUnderline(rank, 15),
+                            new TextRun({ text: " (Rank) ", ...runOpts }),
+                            padUnderline(veteranName, 35),
+                            new TextRun({ text: " (Name) who died on ", ...runOpts }),
+                            padUnderline(dateOfDeath, 20),
+                            new TextRun({ text: " due to ", ...runOpts }),
+                            padUnderline(causeOfDeath, 25),
+                            new TextRun({ text: " (cause of death) request, Air Force Group Insurance Society to remit the amount due to me under the Air Veterans Insurance Cover to my SB A/c No: ", ...runOpts }),
+                            padUnderline(accountNo, 35),
                         ]
                     }),
 
                     new Paragraph({
-                        spacing: { before: 120, after: 120 },
-                        children: [new TextRun({ text: "4.     I hereby acknowledge that I have read and understood the contents of this form and certify that the above particulars are correct.", ...runOpts })]
+                        spacing: { before: 200, line: 360 },
+                        children: [
+                            new TextRun({ text: "Bank Name ", ...runOpts }),
+                            padUnderline(bankName, 40),
+                            new TextRun({ text: " Branch ", ...runOpts }),
+                            padUnderline(branch, 40),
+                        ]
+                    }),
+                    new Paragraph({
+                        spacing: { before: 200, after: 240, line: 360 },
+                        children: [
+                            new TextRun({ text: "IFSC Code ", ...runOpts }),
+                            padUnderline(ifsc, 40),
+                        ]
                     }),
 
-                    // Claimant Info Area
+                    // Declaration
+                    new Paragraph({
+                        children: [new TextRun({ text: "Declaration", ...boldOpts, underline: { type: UnderlineType.SINGLE } })],
+                        spacing: { after: 200 }
+                    }),
+                    new Paragraph({
+                        alignment: AlignmentType.JUSTIFIED,
+                        spacing: { line: 280 },
+                        children: [
+                            new TextRun({ text: "2.        I am eligible for the said benefits for ", ...runOpts }),
+                            padUnderline(share, 10),
+                            new TextRun({ text: "% share, payable as per the rules and regulations of the Society. I say that I receive the payment of insurance benefits as a trustee being the nominee and undertake to disburse the same amongst all other eligible legal heirs of my ", ...runOpts }),
+                            padUnderline(legalHeir, 20),
+                            new TextRun({ text: " (Spouse/Son/Daughter etc) in accordance with Law of Succession. I undertake to indemnify the Society i.e. AFGIS from all claims, demands, losses, litigation expenses and undertake to refund the entire amounts along with interest @ 12% p.a (or as applicable from time to time) or any demand of whatsoever nature in the event of any dispute in r/o the death benefits received by me.", ...runOpts })
+                        ],
+                        spacing: { after: 240 }
+                    }),
+
+                    // Documents Checklist
+                    new Paragraph({
+                        children: [new TextRun({ text: "3.        I am enclosing the following documents along with this claim:", ...runOpts })],
+                        spacing: { after: 120 }
+                    }),
+                    new Paragraph({
+                        tabStops: [{ type: TabStopType.RIGHT, position: RIGHT_TAB }],
+                        children: [
+                            new TextRun({ text: "        (a)    Death Certificate\t", ...runOpts }),
+                            new TextRun({ text: "□", size: 32, font: 'Segoe UI Symbol' })
+                        ],
+                        spacing: { after: 60 }
+                    }),
+                    new Paragraph({
+                        tabStops: [{ type: TabStopType.RIGHT, position: RIGHT_TAB }],
+                        children: [
+                            new TextRun({ text: "        (b)    Self attested copy of Aadhaar / PAN / Voter Id / Passport\t", ...runOpts }),
+                            new TextRun({ text: "□", size: 32, font: 'Segoe UI Symbol' })
+                        ],
+                        spacing: { after: 60 }
+                    }),
+                    new Paragraph({
+                        tabStops: [{ type: TabStopType.RIGHT, position: RIGHT_TAB }],
+                        children: [
+                            new TextRun({ text: "        (c)    Copy of 1st page of Passbook & Cancelled Cheque (Individual Account).\t", ...runOpts }),
+                            new TextRun({ text: "□", size: 32, font: 'Segoe UI Symbol' })
+                        ],
+                        spacing: { after: 240 }
+                    }),
+
+                    new Paragraph({
+                        alignment: AlignmentType.JUSTIFIED,
+                        spacing: { after: 240 },
+                        children: [new TextRun({ text: "4.        I hereby acknowledge that I have read and understood the contents of this form and certify that the above particulars are correct.", ...runOpts })]
+                    }),
+
+                    // Bottom Signatures & Photo Table
                     new Table({
                         width: { size: 100, type: WidthType.PERCENTAGE },
                         borders: noBorders,
                         rows: [
                             new TableRow({
                                 children: [
+                                    // Left Col: Photo Box
                                     new TableCell({
                                         width: { size: 40, type: WidthType.PERCENTAGE },
                                         borders: noBorders,
                                         children: [
                                             new Table({
-                                                width: { size: 1800, type: WidthType.DXA },
+                                                width: { size: 2200, type: WidthType.DXA }, // approx 1.5 inches
+                                                borders: {
+                                                    top: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                                                    bottom: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                                                    left: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                                                    right: { style: BorderStyle.SINGLE, size: 4, color: "000000" },
+                                                },
                                                 rows: [
                                                     new TableRow({
-                                                        height: { value: 1800, rule: HeightRule.EXACT },
+                                                        height: { value: 2600, rule: HeightRule.EXACT }, // approx 1.8 inches
                                                         children: [
                                                             new TableCell({
+                                                                verticalAlign: VerticalAlign.CENTER,
                                                                 children: [
-                                                                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Self attested photo", ...runOpts })] }),
-                                                                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "of claimant", ...runOpts })] })
-                                                                ],
-                                                                verticalAlign: VerticalAlign.CENTER
+                                                                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Self attested photo", ...boldOpts, size: 16 })] }),
+                                                                    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "of claimant", ...boldOpts, size: 16 })] })
+                                                                ]
                                                             })
                                                         ]
                                                     })
                                                 ]
-                                            }),
-                                            new Paragraph({ spacing: { before: 120 }, children: [new TextRun({ text: "Place: ", ...runOpts }), new TextRun({ text: safe(data['PLACE']), underline: { type: UnderlineType.SINGLE }, ...runOpts })] }),
-                                            new Paragraph({ spacing: { before: 60 }, children: [new TextRun({ text: "Date: ", ...runOpts }), new TextRun({ text: date, underline: { type: UnderlineType.SINGLE }, ...runOpts })] })
+                                            })
+                                        ]
+                                    }),
+                                    // Right Col: Signatures
+                                    new TableCell({
+                                        width: { size: 60, type: WidthType.PERCENTAGE },
+                                        borders: noBorders,
+                                        children: [
+                                            new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Signature of the claimant", ...boldOpts, underline: { type: UnderlineType.SINGLE } })], spacing: { after: 400 } }),
+                                            new Paragraph({ children: [new TextRun({ text: "Address: ", ...runOpts }), padUnderline(address1, 45)] }),
+                                            new Paragraph({ children: [padUnderline(address2, 55)], spacing: { before: 80 } }),
+                                            new Paragraph({ children: [padUnderline(address3, 55)], spacing: { before: 80 } }),
+                                        ]
+                                    })
+                                ]
+                            }),
+                            // Row 2: Place / Mobile
+                            new TableRow({
+                                children: [
+                                    new TableCell({
+                                        width: { size: 40, type: WidthType.PERCENTAGE },
+                                        borders: noBorders,
+                                        children: [
+                                            new Paragraph({ spacing: { before: 200 }, children: [new TextRun({ text: "Place: ", ...runOpts }), padUnderline(place, 25)] })
                                         ]
                                     }),
                                     new TableCell({
                                         width: { size: 60, type: WidthType.PERCENTAGE },
                                         borders: noBorders,
                                         children: [
-                                            new Paragraph({ children: [new TextRun({ text: "Signature of the claimant", ...boldOpts, underline: { type: UnderlineType.SINGLE } })], spacing: { after: 120 } }),
-                                            createFillableTable([{ text: "Address:", isField: false, widthPct: 20 }, { text: address1, isField: true, widthPct: 80 }]),
-                                            createFillableTable([{ text: "", isField: false, widthPct: 20 }, { text: address2, isField: true, widthPct: 80 }]),
-                                            createFillableTable([{ text: "", isField: false, widthPct: 20 }, { text: address3, isField: true, widthPct: 80 }]),
-                                            createFillableTable([{ text: "Mob no:", isField: false, widthPct: 20 }, { text: mobile, isField: true, widthPct: 80 }]),
-                                            createFillableTable([{ text: "E-mail id:", isField: false, widthPct: 20 }, { text: email, isField: true, widthPct: 80 }]),
+                                            new Paragraph({ spacing: { before: 200 }, children: [new TextRun({ text: "Mob no:/Tele(with STD Code) ", ...runOpts }), padUnderline(mobile, 25)] })
+                                        ]
+                                    })
+                                ]
+                            }),
+                            // Row 3: Date / Email
+                            new TableRow({
+                                children: [
+                                    new TableCell({
+                                        width: { size: 40, type: WidthType.PERCENTAGE },
+                                        borders: noBorders,
+                                        children: [
+                                            new Paragraph({ spacing: { before: 80 }, children: [new TextRun({ text: "Date: ", ...runOpts }), padUnderline(date, 25)] })
+                                        ]
+                                    }),
+                                    new TableCell({
+                                        width: { size: 60, type: WidthType.PERCENTAGE },
+                                        borders: noBorders,
+                                        children: [
+                                            new Paragraph({ spacing: { before: 80 }, children: [new TextRun({ text: "E-mail id : ", ...runOpts }), padUnderline(email, 35)] })
                                         ]
                                     })
                                 ]
@@ -283,43 +305,55 @@ export function buildForm222Docx(data: Record<string, string>, annexures: any[] 
                     // Part II
                     new Paragraph({
                         alignment: AlignmentType.CENTER,
-                        spacing: { before: 120 },
+                        spacing: { before: 300, after: 120 },
                         children: [new TextRun({ text: "Part – II", ...boldOpts, underline: { type: UnderlineType.SINGLE } })]
                     }),
                     new Paragraph({
                         alignment: AlignmentType.CENTER,
-                        spacing: { after: 120 },
-                        children: [new TextRun({ text: "(To be completed by AFGIS)", ...runOpts })]
+                        spacing: { after: 200 },
+                        children: [new TextRun({ text: "(To be completed by AFGIS)", ...boldOpts, underline: { type: UnderlineType.SINGLE } })]
                     }),
 
-                    new Paragraph({ children: [new TextRun({ text: "Checked and passed for payment of ₹___________________", ...runOpts })] }),
-                    new Paragraph({ children: [new TextRun({ text: "Rupees ____________________________________________________________________", ...runOpts })], spacing: { after: 120 } }),
+                    new Paragraph({ children: [
+                        new TextRun({ text: "Checked and passed for payment of ₹", ...runOpts }),
+                        padUnderline("", 40)
+                    ], spacing: { after: 120 } }),
+                    
+                    new Paragraph({ children: [
+                        new TextRun({ text: "Rupees ", ...runOpts }),
+                        padUnderline("", 80)
+                    ], spacing: { after: 240 } }),
                     
                     new Paragraph({
-                        alignment: AlignmentType.RIGHT,
-                        children: [new TextRun({ text: "Approved", ...boldOpts, underline: { type: UnderlineType.SINGLE } })],
-                        spacing: { after: 480 } // Space for signature
-                    }),
-
-                    new Table({
-                        width: { size: 100, type: WidthType.PERCENTAGE },
-                        borders: noBorders,
-                        rows: [
-                            new TableRow({
-                                children: [
-                                    new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ children: [new TextRun({ text: "JD(Finance)/Secretary, AFGIS", ...runOpts })] })] }),
-                                    new TableCell({ width: { size: 50, type: WidthType.PERCENTAGE }, borders: noBorders, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "PD AFGIS", ...runOpts })] })] })
-                                ]
-                            })
-                        ]
+                        tabStops: [{ type: TabStopType.RIGHT, position: RIGHT_TAB }],
+                        children: [new TextRun({ text: "\tApproved", ...boldOpts, underline: { type: UnderlineType.SINGLE } })],
+                        spacing: { after: 600 } // Space for signature
                     }),
 
                     new Paragraph({
-                        spacing: { before: 120, after: 60 },
-                        children: [new TextRun({ text: "Payment particulars :", ...runOpts, underline: { type: UnderlineType.SINGLE } })]
+                        tabStops: [{ type: TabStopType.RIGHT, position: RIGHT_TAB }],
+                        children: [
+                            new TextRun({ text: "JD(Finance)/Secretary, AFGIS", ...runOpts }),
+                            new TextRun({ text: "\tPD AFGIS", ...boldOpts })
+                        ],
+                        spacing: { after: 240 }
                     }),
-                    new Paragraph({ children: [new TextRun({ text: "Paid ₹________________", ...runOpts })] }),
-                    new Paragraph({ children: [new TextRun({ text: "vide CMP/ECS ____________________ Dated ____________________", ...runOpts })], spacing: { after: 120 } }),
+
+                    new Paragraph({
+                        children: [new TextRun({ text: "Payment particulars :", ...runOpts, underline: { type: UnderlineType.SINGLE } })],
+                        spacing: { after: 120 }
+                    }),
+                    new Paragraph({ children: [
+                        new TextRun({ text: "        Paid ₹", ...runOpts }),
+                        padUnderline("", 25)
+                    ], spacing: { after: 120 } }),
+                    
+                    new Paragraph({ children: [
+                        new TextRun({ text: "vide CMP/ECS ", ...runOpts }),
+                        padUnderline("", 30),
+                        new TextRun({ text: " Dated ", ...runOpts }),
+                        padUnderline("", 25)
+                    ], spacing: { after: 400 } }),
 
                     new Paragraph({
                         alignment: AlignmentType.RIGHT,
