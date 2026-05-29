@@ -13,6 +13,17 @@ import {
     createAnnexureSection, defaultRunOptions
 } from '../docx-templates';
 
+const DOC_NAMES: Record<string, string> = {
+    'ppo': 'PPO Copy',
+    'death_cert': 'Death Certificate',
+    'marriage_cert': 'Marriage Certificate',
+    'bank_passbook': 'Bank Passbook / Cheque',
+    'afwwa_card': 'AFWWA Card Copy',
+    'aadhar_card': 'Aadhaar Card',
+    'pan_card': 'PAN Card',
+    'legal_heir_cert': 'Legal Heir Certificate'
+};
+
 const router = express.Router();
 
 function sanitizePathSegment(value: string): string | null {
@@ -89,9 +100,11 @@ router.post('/:letterType', async (req, res) => {
                     continue;
                 }
 
+                const humanReadableName = DOC_NAMES[annexureId] || doc.name;
+
                 if (doc.url && doc.url.startsWith('http')) {
                     annexureInputs.push(doc.url);
-                    annexureNames.push(doc.name);
+                    annexureNames.push(humanReadableName);
                     continue;
                 }
 
@@ -112,7 +125,7 @@ router.post('/:letterType', async (req, res) => {
 
                 if (filePath && fs.existsSync(filePath)) {
                     annexureInputs.push(filePath);
-                    annexureNames.push(doc.name);
+                    annexureNames.push(humanReadableName);
                 }
             }
         }
