@@ -349,7 +349,7 @@ export function ReviewSubmit({ onValidationChange, onNavigateStep }: ReviewSubmi
                                 <DocButton
                                     label="FORM 222"
                                     endpoint="form222"
-                                    filename="FORM_222.docx"
+                                    filename="FORM_222.pdf"
                                     handleGenerateDoc={handleGenerateDoc}
                                     isGenerating={generatingEndpoints.has('form222')}
                                     generatedLetters={generatedLetters}
