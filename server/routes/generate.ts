@@ -9,7 +9,7 @@ import { ANNEXURE_MAP } from '../config/annexureMap';
 import * as Mappings from '../mappings';
 import {
     buildBankDocx, buildDavDocx, buildAfgisDocx, buildAfaDocx,
-    buildAwwaDocx, buildFasDocx, buildAfgisInvestmentsDocx, buildAvicClaimDocx, buildForm222Templater,
+    buildAwwaDocx, buildFasDocx, buildAfgisInvestmentsDocx, buildAvicClaimDocx, buildForm222Docx,
     createAnnexureSection, defaultRunOptions
 } from '../docx-templates';
 
@@ -168,6 +168,7 @@ router.post('/:letterType', async (req, res) => {
                 break;
             case 'form222':
                 mappedData = Mappings.mapForm222(formData);
+                docGenerator = buildForm222Docx;
                 break;
             default:
                 return res.status(400).json({ message: 'Invalid letter type' });
@@ -216,13 +217,8 @@ router.post('/:letterType', async (req, res) => {
             }
         }
 
-        let docxBuffer: Buffer;
-        if (letterType === 'form222') {
-            docxBuffer = buildForm222Templater(mappedData as Record<string, string>);
-        } else {
-            const doc = docGenerator!(mappedData as Record<string, string>, annexureSections);
-            docxBuffer = await Packer.toBuffer(doc);
-        }
+        const doc = docGenerator!(mappedData as Record<string, string>, annexureSections);
+        const docxBuffer = await Packer.toBuffer(doc);
 
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
         res.setHeader(
