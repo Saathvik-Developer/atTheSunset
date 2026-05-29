@@ -9,7 +9,7 @@ import { ANNEXURE_MAP } from '../config/annexureMap';
 import * as Mappings from '../mappings';
 import {
     buildBankDocx, buildDavDocx, buildAfgisDocx, buildAfaDocx,
-    buildAwwaDocx, buildFasDocx, buildAfgisInvestmentsDocx, buildAvicClaimDocx,
+    buildAwwaDocx, buildFasDocx, buildAfgisInvestmentsDocx, buildAvicClaimDocx, buildForm222Docx,
     createAnnexureSection, defaultRunOptions
 } from '../docx-templates';
 
@@ -165,6 +165,10 @@ router.post('/:letterType', async (req, res) => {
             case 'avic_claim':
                 mappedData = Mappings.mapAVICClaim(formData);
                 docGenerator = buildAvicClaimDocx;
+                break;
+            case 'form222':
+                mappedData = Mappings.mapForm222(formData);
+                docGenerator = buildForm222Docx;
                 break;
             default:
                 return res.status(400).json({ message: 'Invalid letter type' });

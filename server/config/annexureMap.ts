@@ -52,5 +52,12 @@ export const ANNEXURE_MAP: Record<string, string[]> = {
         'ppo',
         'afwwa_card',
 
+    ],
+
+    form222: [
+        'death_cert',
+        'aadhar_card',
+        'pan_card',
+        'bank_passbook',
     ]
 };

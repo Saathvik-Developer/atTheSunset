@@ -6,3 +6,4 @@ export * from './afa.mapping';
 export * from './awwa.mapping';
 export * from './afgis_investments.mapping';
 export * from './avic_claim.mapping';
+export * from './form222.mapping';

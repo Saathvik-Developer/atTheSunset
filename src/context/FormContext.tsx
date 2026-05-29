@@ -20,6 +20,7 @@ export interface VeteranDetails {
   ppdNumber: string;
   dateOfRetirement: string;
   afwwaCardNumber: string;
+  causeOfDeath?: string;
 }
 
 export interface SpouseDetails {

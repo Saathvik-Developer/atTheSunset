@@ -181,7 +181,15 @@ export function VeteranDetails({ onValidationChange }: VeteranDetailsProps) {
               error={getError('dateOfDeath')}
               required
             />
-
+            <FormField
+              label="Cause of Death"
+              id="causeOfDeath"
+              value={veteran.causeOfDeath || ''}
+              onChange={(v) => handleChange('causeOfDeath', v)}
+              error={getError('causeOfDeath')}
+              uppercase
+              placeholder="Enter Cause of Death"
+            />
           </div>
         </div>
       </div>

@@ -6,4 +6,5 @@ export * from './awwa.docx';
 export * from './fas.docx';
 export * from './afgis_investments.docx';
 export * from './avic_claim.docx';
+export * from './form222.docx';
 export * from './shared';

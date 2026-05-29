@@ -95,22 +95,20 @@ export function ReviewSubmit({ onValidationChange, onNavigateStep }: ReviewSubmi
         setGeneratingEndpoints(prev => new Set(prev).add(endpoint));
 
     try {
-      const isStatic = endpoint === 'form222';
-      let blob: Blob;
-
-      if (isStatic) {
-        const response = await fetch(`/templates/FORM_222.pdf`);
-        if (!response.ok) throw new Error('Static document not found');
-        blob = await response.blob();
-      } else {
         const response = await fetch(`/api/generate/${endpoint}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+            },
             body: JSON.stringify(formData),
         });
-        if (!response.ok) throw new Error('Failed to generate DOCX');
-        blob = await response.blob();
-      }
+
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.message || 'Generation failed');
+        }
+
+        const blob = await response.blob();
 
       const url = window.URL.createObjectURL(blob);
 
@@ -349,7 +347,7 @@ export function ReviewSubmit({ onValidationChange, onNavigateStep }: ReviewSubmi
                                 <DocButton
                                     label="FORM 222"
                                     endpoint="form222"
-                                    filename="FORM_222.pdf"
+                                    filename="FORM_222.docx"
                                     handleGenerateDoc={handleGenerateDoc}
                                     isGenerating={generatingEndpoints.has('form222')}
                                     generatedLetters={generatedLetters}
