@@ -23,7 +23,7 @@ SERVICE_NO: formatServiceNumber(veteranDetails),
         RANK: veteranDetails.rank || '',
         VETERAN_NAME: formatVeteranNameWithoutRank(veteranDetails),
 
-        DATE_OF_DISCHARGE: formatDateDDMMYYYY(veteranDetails.dateOfCommission),
+        DATE_OF_DISCHARGE: formatDateDDMMYYYY(veteranDetails.dateOfRetirement),
 
         PPO_NO: veteranDetails.ppdNumber || '',
 

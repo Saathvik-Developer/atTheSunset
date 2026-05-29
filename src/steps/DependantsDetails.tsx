@@ -227,7 +227,7 @@ export function DependantsDetails({ onValidationChange }: DependantsDetailsProps
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="radio"
-                                    name="isGISJointlyShared"
+                                    name={`isGISJointlyShared-${dep.id}`}
                                     value="YES"
                                     checked={dep.isGISJointlyShared === 'YES'}
                                     onChange={(e) => {
@@ -241,7 +241,7 @@ export function DependantsDetails({ onValidationChange }: DependantsDetailsProps
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="radio"
-                                    name="isGISJointlyShared"
+                                    name={`isGISJointlyShared-${dep.id}`}
                                     value="NO"
                                     checked={dep.isGISJointlyShared === 'NO'}
                                     onChange={(e) => {
@@ -269,7 +269,7 @@ export function DependantsDetails({ onValidationChange }: DependantsDetailsProps
                                 <label className="flex items-center gap-2 cursor-pointer">
                                     <input
                                         type="radio"
-                                        name="willingToForfeitGIS"
+                                        name={`willingToForfeitGIS-${dep.id}`}
                                         value="YES"
                                         checked={dep.willingToForfeitGIS === 'YES'}
                                         onChange={(e) =>
@@ -282,7 +282,7 @@ export function DependantsDetails({ onValidationChange }: DependantsDetailsProps
                                 <label className="flex items-center gap-2 cursor-pointer">
                                     <input
                                         type="radio"
-                                        name="willingToForfeitGIS"
+                                        name={`willingToForfeitGIS-${dep.id}`}
                                         value="NO"
                                         checked={dep.willingToForfeitGIS === 'NO'}
                                         onChange={(e) =>

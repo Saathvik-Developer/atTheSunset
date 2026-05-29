@@ -15,9 +15,8 @@ export const API_CONFIG = {
 // File Upload Configuration
 export const FILE_CONFIG = {
   MAX_SIZE: parseInt(import.meta.env.VITE_MAX_FILE_SIZE || '10485760'), // 10MB
-  ALLOWED_TYPES: (import.meta.env.VITE_ALLOWED_FILE_TYPES || 'pdf,jpg,jpeg,png').split(','),
+  ALLOWED_TYPES: (import.meta.env.VITE_ALLOWED_FILE_TYPES || 'jpg,jpeg,png').split(','),
   ALLOWED_MIME_TYPES: [
-    'application/pdf',
     'image/jpeg',
     'image/jpg',
     'image/png'

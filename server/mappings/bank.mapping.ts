@@ -13,6 +13,7 @@ export function mapBankIntimation(data: FormData) {
         SPOUSE_NAME: safe(claimant.name),
         MOBILE_NUMBER: safe(claimant.contactNumber),
         ADDRESS: safe(claimant.address).toUpperCase(),
+        PENSION_ADDRESS: safe(claimant.address).toUpperCase(),
         BANK_NAME: safe(data.bankDetails.bankName),
         BRANCH_NAME: safe(data.bankDetails.branch),
         ACCOUNT_NO: safe(data.bankDetails.accountNumber),

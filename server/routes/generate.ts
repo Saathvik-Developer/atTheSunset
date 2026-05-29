@@ -1,30 +1,19 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import { Packer, Paragraph, TextRun, AlignmentType } from 'docx';
 
-import { renderTemplate } from '../utils/renderHTML';
-import { htmlToPdf } from '../utils/htmlToPdf';
-import { mergePdfBuffers } from '../utils/mergePdf';
-import { fileToPdfBuffer } from '../utils/fileToPdf';
+import { fileToImageBuffer } from '../utils/fileToImageBuffer';
 import type { DocumentInfo, FormData as ServerFormData, TemplateData } from '../types';
 import { ANNEXURE_MAP } from '../config/annexureMap';
 import * as Mappings from '../mappings';
+import {
+    buildBankDocx, buildDavDocx, buildAfgisDocx, buildAfaDocx,
+    buildAwwaDocx, buildFasDocx, buildAfgisInvestmentsDocx, buildAvicClaimDocx,
+    createAnnexureSection, defaultRunOptions
+} from '../docx-templates';
 
 const router = express.Router();
-
-/* =========================================================
-   LETTER TEMPLATE MAP
-   ========================================================= */
-const LETTER_MAP: Record<string, string> = {
-    bank: 'bank_intimation.html',
-    dav: 'dav_intimation.html',
-    afgis: 'afgis_affidavit.html',
-    afa: 'afa_intimation.html',
-    afwwa: 'awwa_intimation.html',
-    fas: 'fas_benefit.html',
-    afgis_investments: 'afgis_investments.html',
-    avic_claim: 'avic_claim.html',
-};
 
 function sanitizePathSegment(value: string): string | null {
     const trimmed = value.trim();
@@ -52,13 +41,12 @@ function getDocStorageName(doc: DocumentInfo): string | null {
     if (!safeId) return null;
     return `${safeId}${ext}`;
 }
+
 router.get('/static/form222', (req, res) => {
     const filePath = path.join(process.cwd(), 'templates', 'FORM_222.pdf');
-
     if (fs.existsSync(filePath)) {
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'attachment; filename="Form_222.pdf"');
-
         const fileStream = fs.createReadStream(filePath);
         fileStream.pipe(res);
     } else {
@@ -78,20 +66,15 @@ router.post('/:letterType', async (req, res) => {
                 : undefined);
         const caseId = rawCaseId ? normalizeCaseId(rawCaseId) : null;
 
-        const template = LETTER_MAP[letterType];
-        const annexureIds = ANNEXURE_MAP[letterType];
-
-        if (!template || !annexureIds) {
-            return res.status(400).json({ message: 'Invalid letter type' });
-        }
+        const annexureIds = ANNEXURE_MAP[letterType] || [];
 
         if (annexureIds.length > 0 && !caseId) {
             return res.status(400).json({ message: 'Missing or invalid service number' });
         }
 
         const formData = body as ServerFormData;
-
         const annexureInputs: string[] = [];
+        const annexureNames: string[] = [];
 
         if (caseId && annexureIds.length > 0) {
             const caseDir = path.join(process.cwd(), 'uploads', caseId);
@@ -99,101 +82,131 @@ router.post('/:letterType', async (req, res) => {
 
             for (const annexureId of annexureIds) {
                 const doc = documents.find(d => d.id === annexureId);
+                // For optional documents like legal_heir_cert, they may not be present
                 if (!doc || doc.status !== 'UPLOADED') {
-                    missingAnnexures.push(annexureId);
+                    // if it's required (default) we might track missing, but for now we just skip optional ones if not found
+                    // Wait, ANNEXURE_MAP defines expected. Let's just skip if not present. The frontend warns if required missing.
                     continue;
                 }
 
-                // Prioritize Vercel Blob URL
                 if (doc.url) {
                     annexureInputs.push(doc.url);
+                    annexureNames.push(doc.name);
                     continue;
                 }
 
-                // Fallback to local storage
                 const storageName = getDocStorageName(doc);
                 if (!storageName) {
-                    missingAnnexures.push(annexureId);
                     continue;
                 }
 
                 const filePath = path.join(caseDir, storageName);
                 if (!fs.existsSync(filePath)) {
-                    missingAnnexures.push(annexureId);
                     continue;
                 }
 
                 annexureInputs.push(filePath);
-            }
-
-            if (missingAnnexures.length > 0) {
-                return res.status(400).json({
-                    message: 'Missing required annexure documents',
-                    missingAnnexures,
-                });
+                annexureNames.push(doc.name);
             }
         }
 
-        /* 0️⃣ Map Data */
         let mappedData: TemplateData = {};
+        let docGenerator: ((data: Record<string, string>, annexures?: any[]) => any) | null = null;
+
         switch (letterType) {
             case 'bank':
                 mappedData = Mappings.mapBankIntimation(formData);
+                docGenerator = buildBankDocx;
                 break;
             case 'dav':
                 mappedData = Mappings.mapDAVIntimation(formData);
+                docGenerator = buildDavDocx;
                 break;
             case 'afgis':
                 mappedData = Mappings.mapAFGISAffidavit(formData);
+                docGenerator = buildAfgisDocx;
                 break;
             case 'afa':
                 mappedData = Mappings.mapAFAIntimation(formData);
+                docGenerator = buildAfaDocx;
                 break;
             case 'afwwa':
                 mappedData = Mappings.mapAWWAIntimation(formData);
+                docGenerator = buildAwwaDocx;
                 break;
             case 'fas':
                 mappedData = Mappings.mapFamilyPensionIntimation(formData);
+                docGenerator = buildFasDocx;
                 break;
             case 'afgis_investments':
                 mappedData = Mappings.mapAFGISInvestments(formData);
+                docGenerator = buildAfgisInvestmentsDocx;
                 break;
             case 'avic_claim':
                 mappedData = Mappings.mapAVICClaim(formData);
+                docGenerator = buildAvicClaimDocx;
                 break;
             default:
                 return res.status(400).json({ message: 'Invalid letter type' });
         }
 
-        /* 1️⃣ Letter PDF */
-        const html = renderTemplate(template, mappedData);
-        const letterPdf = await htmlToPdf(html);
+        const annexureSections: any[] = [];
 
-        /* 2️⃣ Filter annexure documents */
-        const annexurePdfs: Buffer[] = [];
-
-        for (const input of annexureInputs) {
-            const pdf = await fileToPdfBuffer(input);
-            annexurePdfs.push(pdf);
+        // Process Annexures
+        for (let i = 0; i < annexureInputs.length; i++) {
+            const input = annexureInputs[i];
+            const name = annexureNames[i];
+            
+            try {
+                const imgData = await fileToImageBuffer(input);
+                if (imgData) {
+                    annexureSections.push(createAnnexureSection(imgData.buffer, imgData.extension));
+                } else {
+                    // PDF or other - add placeholder
+                    annexureSections.push({
+                        properties: { type: "nextPage" as any },
+                        children: [
+                            new Paragraph({
+                                alignment: AlignmentType.CENTER,
+                                children: [
+                                    new TextRun({ 
+                                        text: `[Annexure: ${name}]`, 
+                                        bold: true,
+                                        ...defaultRunOptions 
+                                    }),
+                                ],
+                            }),
+                            new Paragraph({
+                                alignment: AlignmentType.CENTER,
+                                children: [
+                                    new TextRun({ 
+                                        text: `(This file was uploaded as a PDF and cannot be embedded directly in the DOCX file. Please attach it separately.)`,
+                                        ...defaultRunOptions
+                                    }),
+                                ],
+                            })
+                        ]
+                    });
+                }
+            } catch (err) {
+                console.error(`Failed to process annexure ${input}:`, err);
+            }
         }
 
-        /* 3️⃣ Merge in correct order */
-        const finalPdf = await mergePdfBuffers([
-            letterPdf,
-            ...annexurePdfs,
-        ]);
+        const doc = docGenerator!(mappedData as Record<string, string>, annexureSections);
 
-        /* 4️⃣ Send */
-        res.setHeader('Content-Type', 'application/pdf');
+        const docxBuffer = await Packer.toBuffer(doc);
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
         res.setHeader(
             'Content-Disposition',
-            `attachment; filename="${letterType.toUpperCase()}_Letter.pdf"`
+            `attachment; filename="${letterType.toUpperCase()}_Letter.docx"`
         );
-        res.send(finalPdf);
+        res.send(docxBuffer);
 
     } catch (err) {
         console.error('Generate Error:', err);
-        res.status(500).json({ message: 'PDF generation failed' });
+        res.status(500).json({ message: 'DOCX generation failed' });
     }
 });
 

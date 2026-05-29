@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { FormProvider, useFormContext } from '@/context/FormContext';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -11,11 +11,28 @@ import { DependantsDetails } from '@/steps/DependantsDetails';
 import { DocumentsUpload } from '@/steps/DocumentsUpload';
 import { ReviewSubmit } from '@/steps/ReviewSubmit';
 import { toast } from '@/hooks/use-toast';
+import { STORAGE_KEY_DATA } from '@/context/FormConstants';
 
 function FormWizard() {
   const { currentStep, setCurrentStep, formData, submitForm } = useFormContext();
   const [isAnimating, setIsAnimating] = useState(false);
   const [stepValidity, setStepValidity] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY_DATA);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const hasData = parsed?.veteranDetails?.serviceNumber ||
+                      parsed?.spouseDetails?.fullName ||
+                      (parsed?.dependants?.length > 0);
+      if (hasData) {
+        toast({
+          title: 'Draft Restored',
+          description: 'Your previous progress has been restored automatically.',
+        });
+      }
+    }
+  }, []);
 
   const isSpouseClaimant = formData.veteranDetails.claimantType !== 'SON' && formData.veteranDetails.claimantType !== 'DAUGHTER';
 
@@ -151,6 +168,8 @@ function FormWizard() {
         canProceed={stepValidity[currentStep] ?? false}
         isLastStep={currentStep === steps.length}
         status={formData.status}
+        completedSteps={Object.values(stepValidity).filter(Boolean).length}
+        missingFields={Object.values(stepValidity).filter(v => !v).length}
       />
     </div>
   );

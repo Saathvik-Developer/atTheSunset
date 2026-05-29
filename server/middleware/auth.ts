@@ -11,8 +11,8 @@ export const authenticateRequest = (req: Request, res: Response, next: NextFunct
 
   const API_KEY = process.env.API_KEY;
   if (!API_KEY) {
-    console.warn('Warning: No API_KEY configured in production');
-    next(); // Allow in production if no key is set (but warn)
+    console.error('CRITICAL: No API_KEY configured in production');
+    res.status(500).json({ error: 'Server misconfigured: API key not set' });
     return;
   }
 
@@ -25,11 +25,10 @@ export const authenticateRequest = (req: Request, res: Response, next: NextFunct
     return;
   }
 
-  // Simple constant-time comparison to prevent timing attacks
-  const hashProvided = crypto.createHash('sha256').update(providedKey).digest('hex');
-  const hashExpected = crypto.createHash('sha256').update(API_KEY).digest('hex');
+  const hashProvided = crypto.createHash('sha256').update(providedKey).digest();
+  const hashExpected = crypto.createHash('sha256').update(API_KEY).digest();
 
-  if (hashProvided !== hashExpected) {
+  if (!crypto.timingSafeEqual(hashProvided, hashExpected)) {
     res.status(401).json({ 
       error: 'Invalid API key',
       code: 'INVALID_API_KEY'
@@ -60,14 +59,24 @@ export const corsMiddleware = (req: Request, res: Response, next: NextFunction):
   next();
 };
 
-// Rate limiting middleware
+// Rate limiting middleware with periodic cleanup
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
+
+// Clean up expired entries every 5 minutes
+const CLEANUP_INTERVAL = 5 * 60 * 1000;
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, value] of rateLimitStore) {
+        if (now > value.resetTime) {
+            rateLimitStore.delete(key);
+        }
+    }
+}, CLEANUP_INTERVAL).unref();
 
 export const rateLimit = (maxRequests: number, windowMs: number) => {
   return (req: Request, res: Response, next: NextFunction) => {
     const clientId = req.ip || 'unknown';
     const now = Date.now();
-    const windowStart = now - windowMs;
 
     const clientData = rateLimitStore.get(clientId);
 

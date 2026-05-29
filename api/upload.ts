@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
     // Pass file directly to put (works in Node.js 18+ and Edge)
     const blob = await put(pathname, file, {
-      access: 'public',
+      access: 'public', // TODO: Use signed URLs with Vercel Blob Pro for private access
     });
 
     return Response.json({

@@ -47,7 +47,7 @@ export function getClaimantInfo(data: FormData): ClaimantInfo {
             name: data.spouseDetails.fullName,
             contactNumber: data.spouseDetails.contactNumber,
             address: data.spouseDetails.residentialAddress,
-            relationshipToVeteran: 'spouse',
+            relationshipToVeteran: 'husband',
             claimantTitle: 'widow'
         };
     }
@@ -60,7 +60,7 @@ export function getClaimantInfo(data: FormData): ClaimantInfo {
         name: claimantDep?.fullName || '',
         contactNumber: claimantDep?.contactNumber || '',
         address: claimantDep?.residentialAddress || '',
-        relationshipToVeteran: 'parent',
+        relationshipToVeteran: 'father',
         claimantTitle: claimantType === 'SON' ? 'son' : 'daughter'
     };
 }

@@ -39,7 +39,7 @@ export const ANNEXURE_MAP: Record<string, string[]> = {
         'pan_card',
     ],
 
-afgis_investments: [
+    afgis_investments: [
         'death_cert',
         'legal_heir_cert',
         'aadhar_card',

@@ -27,9 +27,6 @@ export default defineConfig(({ mode }) => ({
         manualChunks: {
           vendor: ['react', 'react-dom'],
           router: ['react-router-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-select', '@radix-ui/react-tabs'],
-          utils: ['date-fns', 'clsx', 'tailwind-merge'],
-          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
         },
       },
     },

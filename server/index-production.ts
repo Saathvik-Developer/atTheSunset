@@ -47,8 +47,18 @@ app.get('/api/files/:caseId/:filename', (req, res) => {
       return res.status(404).json({ error: 'File not found' });
     }
     
+    const mimeTypes: Record<string, string> = {
+      '.pdf': 'application/pdf',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.doc': 'application/msword',
+      '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    };
+    const ext = path.extname(safeFilename).toLowerCase();
+    
     // Set headers for preview
-    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Type', mimeTypes[ext] || 'application/octet-stream');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
     res.setHeader('Access-Control-Allow-Origin', '*');
     
@@ -183,6 +193,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
     ...(process.env.NODE_ENV === 'development' && { details: err.message })
   });
 });
+
+
 
 // 404 handler
 app.use((req, res) => {

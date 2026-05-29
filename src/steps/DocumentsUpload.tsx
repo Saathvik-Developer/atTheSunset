@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useFormContext, DocumentInfo } from '@/context/FormContext';
 import { Upload, CheckCircle, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
@@ -8,14 +8,15 @@ interface DocumentsUploadProps {
     onValidationChange: (isValid: boolean) => void;
 }
 
-const REQUIRED_DOCUMENTS = [
-    { id: 'ppo', name: 'PPO Copy', description: 'Pension Payment Order' },
-    { id: 'death_cert', name: 'Death Certificate', description: 'Official death certificate' },
-    { id: 'marriage_cert', name: 'Marriage Certificate', description: 'Spouse verification' },
-    { id: 'bank_passbook', name: 'Bank Passbook / Cheque', description: 'Bank proof' },
-    { id: 'afwwa_card', name: 'AFWWA Card Copy', description: 'AFWWA membership card' },
-    { id: 'aadhar_card', name: 'Aadhaar Card', description: 'Identity proof' },
-    { id: 'pan_card', name: 'PAN Card', description: 'PAN verification' },
+const BASE_DOCUMENTS = [
+    { id: 'ppo', name: 'PPO Copy', description: 'Pension Payment Order', condition: 'always' as const },
+    { id: 'death_cert', name: 'Death Certificate', description: 'Official death certificate', condition: 'always' as const },
+    { id: 'marriage_cert', name: 'Marriage Certificate', description: 'Spouse verification', condition: 'spouse_only' as const },
+    { id: 'bank_passbook', name: 'Bank Passbook / Cheque', description: 'Bank proof', condition: 'always' as const },
+    { id: 'afwwa_card', name: 'AFWWA Card Copy', description: 'AFWWA membership card', condition: 'always' as const },
+    { id: 'aadhar_card', name: 'Aadhaar Card', description: 'Identity proof', condition: 'always' as const },
+    { id: 'pan_card', name: 'PAN Card', description: 'PAN verification', condition: 'always' as const },
+    { id: 'legal_heir_cert', name: 'Legal Heir Certificate', description: 'Optional verification', condition: 'optional' as const },
 ];
 
 export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
@@ -24,14 +25,24 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
 
     const documents = formData.documents;
     const caseId = formData.veteranDetails.serviceNumber;
+    const claimantType = formData.veteranDetails.claimantType;
+    const isSpouseClaimant = claimantType !== 'SON' && claimantType !== 'DAUGHTER';
+
+    const DISPLAY_DOCUMENTS = useMemo(() =>
+        BASE_DOCUMENTS.filter(doc =>
+            doc.condition === 'always' || doc.condition === 'optional' || (doc.condition === 'spouse_only' && isSpouseClaimant)
+        ),
+        [isSpouseClaimant]
+    );
 
     /* ===============================
        VALIDATION
     ================================ */
-    const uploadedCount = REQUIRED_DOCUMENTS.filter(req =>
+    const requiredDocs = DISPLAY_DOCUMENTS.filter(d => d.condition !== 'optional');
+    const uploadedCount = requiredDocs.filter(req =>
         (documents ?? []).some(d => d.id === req.id && d.status === 'UPLOADED')
     ).length;
-    const missingCount = REQUIRED_DOCUMENTS.length - uploadedCount;
+    const missingCount = requiredDocs.length - uploadedCount;
 
     useEffect(() => {
         // Always allow proceeding — uploads are advisory, not blocking
@@ -63,7 +74,7 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
         if (!FILE_CONFIG.ALLOWED_MIME_TYPES.includes(file.type)) {
             toast({
                 title: 'Invalid File Type',
-                description: 'Only PDF, JPG, JPEG, and PNG files are allowed',
+                description: 'Only JPG, JPEG, and PNG files are allowed',
                 variant: 'destructive'
             });
             return;
@@ -149,12 +160,12 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
             {missingCount > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800 flex items-center gap-2">
                     <span className="font-bold text-amber-600">⚠</span>
-                    <span>{missingCount} of {REQUIRED_DOCUMENTS.length} document(s) not yet uploaded. You may proceed, but please upload all documents for complete processing.</span>
+                    <span>{missingCount} of {requiredDocs.length} required document(s) not yet uploaded. You may proceed, but please upload all required documents for complete processing.</span>
                 </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {REQUIRED_DOCUMENTS.map(doc => {
+                {DISPLAY_DOCUMENTS.map(doc => {
                     const uploaded = getDoc(doc.id);
                     const isUploading = uploading[doc.id];
 
@@ -194,7 +205,7 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
                                         type="file"
                                         id={`file-${doc.id}`}
                                         className="hidden"
-                                        accept=".pdf,.jpg,.jpeg,.png"
+                                        accept=".jpg,.jpeg,.png"
                                         onChange={(e) => handleFileChange(doc.id, e)}
                                         disabled={isUploading}
                                     />
@@ -214,7 +225,7 @@ export function DocumentsUpload({ onValidationChange }: DocumentsUploadProps) {
                                                     <Upload size={20} className="text-slate-400 group-hover:text-indigo-600" />
                                                 </div>
                                                 <span className="text-xs font-semibold text-slate-600 group-hover:text-indigo-700">Choose File</span>
-                                                <span className="text-[10px] text-slate-400 font-medium">PDF, JPG, PNG (Max 10MB)</span>
+                                                <span className="text-[10px] text-slate-400 font-medium">JPG, PNG (Max 10MB)</span>
                                             </>
                                         )}
                                     </label>

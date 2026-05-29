@@ -11,12 +11,12 @@ export function mapFamilyPensionIntimation(formData: FormData) {
         /* =========================
            VETERAN DETAILS
            ========================= */
-        SERVICE_NO: veteranDetails.serviceNumber || '',
+        SERVICE_NO: formatServiceNumber(veteranDetails),
         RANK: veteranDetails.rank || '',
         VETERAN_NAME,
         ADDRESS: safe(claimant.address).toUpperCase(),
         MOBILE_NUMBER: safe(claimant.contactNumber),
-DATE_OF_DISCHARGE: formatDateDDMMYYYY(veteranDetails.dateOfCommission),
+DATE_OF_DISCHARGE: formatDateDDMMYYYY(veteranDetails.dateOfRetirement),
         PPO_NO: veteranDetails.ppdNumber || '',
         AFWWA_CARD_NO: veteranDetails.afwwaCardNumber || '',
 

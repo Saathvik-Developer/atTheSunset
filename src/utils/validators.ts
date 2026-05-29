@@ -22,6 +22,10 @@ export function validateVeteranDetails(data: VeteranDetails): ValidationError[] 
     errors.push({ field: 'serviceNumber', message: 'Service Number is mandatory' });
   }
 
+  if (!data.rank.trim()) {
+    errors.push({ field: 'rank', message: 'Rank is mandatory' });
+  }
+
   if (!data.checkSuffix.trim()) {
     errors.push({ field: 'checkSuffix', message: 'Check Suffix is mandatory' });
   }
@@ -42,12 +46,20 @@ export function validateVeteranDetails(data: VeteranDetails): ValidationError[] 
     errors.push({ field: 'dateOfCommission', message: 'Date of Commission is mandatory' });
   }
 
+  if (!data.dateOfRetirement) {
+    errors.push({ field: 'dateOfRetirement', message: 'Date of Retirement is mandatory' });
+  }
+
   if (!data.dateOfDeath) {
     errors.push({ field: 'dateOfDeath', message: 'Date of Death is mandatory' });
   }
 
   if (!data.ppdNumber.trim()) {
     errors.push({ field: 'ppdNumber', message: 'PPD Number is mandatory' });
+  }
+
+  if (!data.afwwaCardNumber.trim()) {
+    errors.push({ field: 'afwwaCardNumber', message: 'AFWWA Card Number is mandatory' });
   }
 
   // Date validations
@@ -202,8 +214,4 @@ export function formatDate(dateString: string): string {
     month: 'long',
     year: 'numeric',
   });
-}
-
-export function toUpperCase(value: string): string {
-  return value.toUpperCase();
 }
