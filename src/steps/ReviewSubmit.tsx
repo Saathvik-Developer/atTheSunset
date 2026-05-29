@@ -344,14 +344,7 @@ export function ReviewSubmit({ onValidationChange, onNavigateStep }: ReviewSubmi
                                     isGenerating={generatingEndpoints.has('dav')}
                                     generatedLetters={generatedLetters}
                                 />
-                                <DocButton
-                                    label="FORM 222"
-                                    endpoint="form222"
-                                    filename="FORM_222.docx"
-                                    handleGenerateDoc={handleGenerateDoc}
-                                    isGenerating={generatingEndpoints.has('form222')}
-                                    generatedLetters={generatedLetters}
-                                />
+
                                 <DocButton
                                     label="Air Force Association"
                                     endpoint="afa"
